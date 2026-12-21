@@ -49,46 +49,52 @@ export function UnitForm({ onClose, onSubmit }: UnitFormProps) {
   return (
     <Modal isOpen={true} onClose={handleCancel} title="Add Unit">
       {error && (
-        <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
-          <p className="text-red-700">{error}</p>
+        <div className="rounded-xl bg-red-50 p-3 mb-4" role="alert">
+          <p className="text-base text-danger">{error}</p>
         </div>
       )}
 
       <form onSubmit={handleSubmit}>
         <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+          <label htmlFor="unit-form-name" className="block text-base font-medium text-ink mb-1.5">
+            Name *
+          </label>
           <input
+            id="unit-form-name"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md"
+            className="w-full h-12 px-3.5 rounded-xl border border-line bg-surface text-base focus:outline-none focus:ring-2 focus:ring-project"
             required
           />
         </div>
 
         <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Unit Code *</label>
+          <label htmlFor="unit-form-code" className="block text-base font-medium text-ink mb-1.5">
+            Unit Code *
+          </label>
           <input
+            id="unit-form-code"
             type="text"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md"
+            className="w-full h-12 px-3.5 rounded-xl border border-line bg-surface text-base focus:outline-none focus:ring-2 focus:ring-project"
             required
           />
-          <p className="text-xs text-gray-500 mt-1">Only letters, numbers, and hyphens allowed</p>
+          <p className="text-sm text-muted mt-1.5">Only letters, numbers, and hyphens allowed</p>
         </div>
 
-        <div className="flex justify-end space-x-2">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
           <button
             type="button"
             onClick={handleCancel}
-            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            className="min-h-11 px-4 rounded-lg border border-line bg-surface text-base font-medium text-ink hover:bg-ground"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+            className="min-h-11 px-4 rounded-lg bg-ink text-base font-semibold text-white hover:bg-stone-800"
           >
             Submit
           </button>

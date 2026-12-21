@@ -1,25 +1,37 @@
+import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useProjectStore } from '@/ui/stores/projectStore';
 import { Project } from '@/core/entities/Project';
 import { ProgressBar } from '@/ui/components/ProgressBar';
+import { getCompletionRateTextColor } from '@/ui/utils/completionColors';
 import { ProjectIcon } from '@/ui/components/Icons';
 
-export default function ProjectList() {
+interface ProjectListProps {
+  /** Shown next to the section title, e.g. a "New project" button */
+  headerAction?: ReactNode;
+}
+
+export default function ProjectList({ headerAction }: ProjectListProps = {}) {
   const { projects, isLoading } = useProjectStore();
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <p className="text-gray-500">Loading projects...</p>
-      </div>
+      <p className="rounded-2xl border border-line bg-surface p-5 text-muted">
+        Loading projects...
+      </p>
     );
   }
 
   if (projects.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">My Projects</h2>
-        <p className="text-gray-500 text-center py-8">No projects created yet.</p>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3 min-h-11">
+          <h2 className="text-xl font-bold tracking-tight">My Projects</h2>
+          {headerAction}
+        </div>
+        <p className="rounded-2xl border border-dashed border-stone-400 px-4 py-6 text-center text-base text-muted">
+          No projects created yet.
+        </p>
       </div>
     );
   }
@@ -33,35 +45,59 @@ export default function ProjectList() {
   });
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">My Projects</h2>
-      <div className="space-y-4">
-        {sortedProjects.map((project: Project) => (
-          <div
-            key={project.id}
-            data-testid="project-card"
-            className="bg-blue-50 border border-blue-200 rounded-lg shadow p-4 hover:shadow-md transition-shadow"
-          >
-            <div className="flex justify-between items-start mb-2">
-              <div className="flex items-center gap-2">
-                <ProjectIcon className="w-5 h-5 text-blue-600" />
-                <Link
-                  to={`/projects/${project.id}`}
-                  className="text-lg font-semibold text-blue-600 hover:text-blue-800"
-                >
-                  {project.name}
-                </Link>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-500">{project.code}</span>
-              <div className="w-40">
-                <ProgressBar completionRate={project.getCompletionRate()} withLabel />
-              </div>
-            </div>
-          </div>
-        ))}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 min-h-11">
+        <h2 className="text-xl font-bold tracking-tight">My Projects</h2>
+        {headerAction}
       </div>
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {sortedProjects.map((project: Project) => {
+          const completionRate = project.getCompletionRate();
+          return (
+            <li
+              key={project.id}
+              data-testid="project-card"
+              className="relative flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-project"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-project-soft text-project">
+                <ProjectIcon className="h-5 w-5" />
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <Link
+                    to={`/projects/${project.id}`}
+                    className="text-base font-semibold text-ink break-words after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus:outline-none"
+                  >
+                    {project.name}
+                  </Link>
+                  <span
+                    className={`text-sm font-bold ${getCompletionRateTextColor(completionRate)}`}
+                  >
+                    {completionRate}%
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-semibold tracking-wide text-muted">
+                    {project.code}
+                  </span>
+                  <ProgressBar completionRate={completionRate} />
+                </div>
+              </div>
+              <svg
+                className="h-5 w-5 shrink-0 text-stone-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

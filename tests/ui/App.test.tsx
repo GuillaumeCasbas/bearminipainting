@@ -50,18 +50,10 @@ const renderAppAt = (initialPath: string) => {
 };
 
 describe('App layout (BEA-61)', () => {
-  it('shows the "Hide completed todos" toggle only on the unit detail page', () => {
+  it('no longer shows the "Hide done" toggle in the app shell, it lives on the unit page (BEA-95)', () => {
     renderAppAt('/units/unit-1');
-    expect(
-      screen.getByRole('button', { name: 'Hide completed todos' }),
-    ).toBeInTheDocument();
-  });
-
-  it('hides the "Hide completed todos" toggle on other pages', () => {
-    renderAppAt('/projects/project-1');
-    expect(
-      screen.queryByRole('button', { name: 'Hide completed todos' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hide done steps' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('unit-detail')).toBeInTheDocument();
   });
 
   it('renders the navbar and the footer on every page', () => {

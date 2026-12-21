@@ -72,42 +72,42 @@ export function SettingsPage() {
 
   return (
     <div>
-      <nav className="text-sm mb-6" aria-label="Breadcrumb">
+      <nav className="text-base mb-4" aria-label="Breadcrumb">
         <ol className="list-none p-0 inline-flex">
           <li className="flex items-center">
-            <Link to="/" className="text-blue-600 hover:text-blue-800">
+            <Link to="/" className="font-medium text-project hover:underline">
               Projects
             </Link>
-            <span className="mx-2 text-gray-400">{'>'}</span>
+            <span className="mx-2 text-muted">{'>'}</span>
           </li>
           <li>
-            <span className="text-gray-600">Settings</span>
+            <span className="text-muted">Settings</span>
           </li>
         </ol>
       </nav>
 
-      <h1 className="text-4xl font-bold text-gray-900 mb-6">Settings</h1>
+      <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-ink mb-6">Settings</h1>
 
       {/* Export section */}
-      <section className="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h2 className="text-xl font-semibold text-gray-800 mb-2">Export data</h2>
-        <p className="text-gray-600 mb-4">
+      <section className="bg-surface rounded-2xl border border-line p-5 mb-4">
+        <h2 className="text-xl font-bold tracking-tight text-ink mb-2">Export data</h2>
+        <p className="text-base text-muted mb-4">
           Download all your painting data (projects, units and todos) as a JSON file, so you can
           keep a backup or restore it on another device or browser.
         </p>
         <button
           type="button"
           onClick={handleExport}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center min-h-11 px-4 rounded-lg text-base font-semibold text-white bg-ink hover:bg-stone-800 transition-colors"
         >
           Export data
         </button>
       </section>
 
       {/* Import section */}
-      <section className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-xl font-semibold text-gray-800 mb-2">Import data</h2>
-        <p className="text-gray-600 mb-4">
+      <section className="bg-surface rounded-2xl border border-line p-5">
+        <h2 className="text-xl font-bold tracking-tight text-ink mb-2">Import data</h2>
+        <p className="text-base text-muted mb-4">
           Restore your painting data from a previously exported JSON backup file.
         </p>
         <input
@@ -116,7 +116,7 @@ export function SettingsPage() {
           accept=".json,application/json"
           aria-label="Choose a JSON file to import"
           onChange={handleFileChange}
-          className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+          className="block w-full text-sm text-gray-500 file:mr-4 file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:text-base file:font-semibold file:bg-project-soft file:text-project hover:file:bg-blue-100"
         />
       </section>
 
@@ -136,7 +136,7 @@ export function SettingsPage() {
             type="button"
             disabled={isImporting}
             onClick={confirmImport}
-            className="px-4 py-2 border border-transparent rounded-md text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="min-h-11 px-4 rounded-lg bg-danger text-base font-semibold text-white hover:bg-red-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Replace all data
           </button>
@@ -144,7 +144,7 @@ export function SettingsPage() {
             type="button"
             disabled={isImporting}
             onClick={cancelImport}
-            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="min-h-11 px-4 rounded-lg border border-line bg-surface text-base font-medium text-ink hover:bg-ground disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Cancel
           </button>

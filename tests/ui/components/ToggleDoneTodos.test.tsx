@@ -28,7 +28,7 @@ describe('ToggleDoneTodos', () => {
   it('should render a fixed label representing the boolean', () => {
     render(<ToggleDoneTodos />);
 
-    expect(screen.getByText('Hide completed todos')).toBeInTheDocument();
+    expect(screen.getByText('Hide done')).toBeInTheDocument();
   });
 
   it('should keep the same fixed label when DONE todos are hidden', () => {
@@ -36,7 +36,7 @@ describe('ToggleDoneTodos', () => {
 
     render(<ToggleDoneTodos />);
 
-    expect(screen.getByText('Hide completed todos')).toBeInTheDocument();
+    expect(screen.getByText('Hide done')).toBeInTheDocument();
   });
 
   it('should have aria-pressed false when DONE todos are visible', () => {
@@ -74,7 +74,7 @@ describe('ToggleDoneTodos', () => {
   it('should have a fixed accessible label', () => {
     render(<ToggleDoneTodos />);
 
-    expect(screen.getByLabelText('Hide completed todos')).toBeInTheDocument();
+    expect(screen.getByLabelText('Hide done steps')).toBeInTheDocument();
   });
 
   it('should keep the same accessible label when hidden', () => {
@@ -82,6 +82,6 @@ describe('ToggleDoneTodos', () => {
 
     render(<ToggleDoneTodos />);
 
-    expect(screen.getByLabelText('Hide completed todos')).toBeInTheDocument();
+    expect(screen.getByLabelText('Hide done steps')).toBeInTheDocument();
   });
 });

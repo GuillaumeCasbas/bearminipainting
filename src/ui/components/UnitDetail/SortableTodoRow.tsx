@@ -2,17 +2,68 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Todo } from '@/core/entities/Todo';
 import { Dropdown, DropdownItem } from '@/ui/components/Dropdown';
+import { useIsDesktop } from '@/ui/hooks/useIsDesktop';
 
 interface SortableTodoRowProps {
   todo: Todo;
   onToggle: () => void;
   onDelete: () => void;
+  /** Reordering is off while done steps are hidden */
+  reorderDisabled?: boolean;
 }
 
-export function SortableTodoRow({ todo, onToggle, onDelete }: SortableTodoRowProps) {
+function GripIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="9" cy="6" r="1.6" />
+      <circle cx="15" cy="6" r="1.6" />
+      <circle cx="9" cy="12" r="1.6" />
+      <circle cx="15" cy="12" r="1.6" />
+      <circle cx="9" cy="18" r="1.6" />
+      <circle cx="15" cy="18" r="1.6" />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </svg>
+  );
+}
+
+function MoreIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="5" cy="12" r="1.8" />
+      <circle cx="12" cy="12" r="1.8" />
+      <circle cx="19" cy="12" r="1.8" />
+    </svg>
+  );
+}
+
+export function SortableTodoRow({
+  todo,
+  onToggle,
+  onDelete,
+  reorderDisabled = false,
+}: SortableTodoRowProps) {
+  const isDesktop = useIsDesktop();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: todo.id,
+    disabled: reorderDisabled,
   });
+  const isDone = todo.status === 'DONE';
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -20,80 +71,57 @@ export function SortableTodoRow({ todo, onToggle, onDelete }: SortableTodoRowPro
   };
 
   return (
-    <div
+    <li
       ref={setNodeRef}
       style={style}
-      className={`flex items-center justify-between px-4 py-3 bg-white border border-gray-200 rounded-md mb-2 ${
-        isDragging ? 'opacity-50 shadow-lg ring-2 ring-blue-400' : 'hover:bg-gray-50'
-      } transition-shadow`}
+      className={`flex items-center rounded-xl border border-line ${
+        isDone ? 'bg-stone-50' : 'bg-surface'
+      } ${isDragging ? 'relative z-10 opacity-80 shadow-lg ring-2 ring-project' : ''}`}
     >
-      <div className="flex items-center gap-3">
-        <button
-          {...attributes}
-          {...listeners}
-          className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
-          aria-label={`Drag to reorder ${todo.label}`}
-          title="Drag to reorder"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M4 8h16M4 16h16"
-            />
-          </svg>
-        </button>
+      <label className="flex flex-1 min-w-0 min-h-14 items-center gap-3.5 pl-4 pr-2 cursor-pointer">
         <input
           type="checkbox"
-          checked={todo.status === 'DONE'}
+          checked={isDone}
           onChange={onToggle}
-          className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-          aria-label={`Todo ${todo.label} ${todo.status === 'DONE' ? 'completed' : 'not completed'}`}
+          className="h-6 w-6 shrink-0 cursor-pointer accent-green-700"
         />
         <span
-          className={
-            todo.status === 'DONE' ? 'line-through text-gray-400 text-sm' : 'text-gray-900 text-sm'
-          }
+          className={`text-[17px] leading-snug break-words min-w-0 ${
+            isDone ? 'line-through text-stone-500' : 'text-ink font-medium'
+          }`}
         >
           {todo.label}
         </span>
-      </div>
+      </label>
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        disabled={reorderDisabled}
+        className="flex h-12 w-11 shrink-0 items-center justify-center rounded-lg text-stone-500 touch-manipulation cursor-grab active:cursor-grabbing disabled:cursor-not-allowed disabled:text-stone-300"
+        aria-label={`Drag to reorder ${todo.label}`}
+        title="Drag to reorder"
+      >
+        <GripIcon />
+      </button>
       <Dropdown
-        position="left"
+        position="bottom-end"
+        className="mr-1"
         trigger={
           <button
-            className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-500"
-            aria-label="Delete todo"
-            title="Delete todo"
+            type="button"
+            className="flex h-12 w-11 items-center justify-center rounded-lg text-muted hover:text-danger hover:bg-ground"
+            aria-label={isDesktop ? `Delete ${todo.label}` : `More actions for ${todo.label}`}
+            title={isDesktop ? 'Delete step' : 'More actions'}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-              />
-            </svg>
+            {isDesktop ? <TrashIcon /> : <MoreIcon />}
           </button>
         }
       >
         <DropdownItem danger onClick={onDelete}>
-          Delete this todo
+          Delete this step
         </DropdownItem>
       </Dropdown>
-    </div>
+    </li>
   );
 }

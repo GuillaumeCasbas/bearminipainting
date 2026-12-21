@@ -41,6 +41,12 @@ const makeUnit = (id: string, name: string, code: string): Unit =>
 const makeProject = (units: Unit[]): Project =>
   new Project('project-1', 'Space Marines', 'SM', units);
 
+// Renaming starts from the project actions menu (BEA-95)
+const startRenaming = async () => {
+  fireEvent.click(await screen.findByRole('button', { name: 'Project actions' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Rename project' }));
+};
+
 describe('ProjectDetail add unit', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -60,7 +66,7 @@ describe('ProjectDetail add unit', () => {
 
     render(<ProjectDetail />);
 
-    fireEvent.click(await screen.findByText('Add Unit'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add unit' }));
     const [nameInput, codeInput] = screen.getAllByRole('textbox');
     fireEvent.change(nameInput, { target: { value: 'Intercessors' } });
     fireEvent.change(codeInput, { target: { value: 'INT-01' } });
@@ -81,7 +87,7 @@ describe('ProjectDetail add unit', () => {
 
     render(<ProjectDetail />);
 
-    fireEvent.click(await screen.findByText('Add Unit'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add unit' }));
     const [nameInput, codeInput] = screen.getAllByRole('textbox');
     fireEvent.change(nameInput, { target: { value: 'Intercessors' } });
     fireEvent.change(codeInput, { target: { value: 'INT-01' } });
@@ -109,17 +115,18 @@ describe('ProjectDetail - inline project name editing (BEA-68)', () => {
     });
   });
 
-  it('displays an edit icon next to the project name', async () => {
+  it('offers a "Rename project" action in the project actions menu (BEA-95)', async () => {
     render(<ProjectDetail />);
 
     expect(await screen.findByRole('heading', { name: 'Space Marines' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Edit project name')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Project actions' }));
+    expect(screen.getByRole('menuitem', { name: 'Rename project' })).toBeInTheDocument();
   });
 
   it('turns the name into a prefilled input when the edit icon is clicked', async () => {
     render(<ProjectDetail />);
 
-    fireEvent.click(await screen.findByLabelText('Edit project name'));
+    await startRenaming();
 
     const input = screen.getByLabelText('Edit project name') as HTMLInputElement;
     expect(input.value).toBe('Space Marines');
@@ -131,7 +138,7 @@ describe('ProjectDetail - inline project name editing (BEA-68)', () => {
     mockUpdateProjectName.mockResolvedValueOnce(true);
     render(<ProjectDetail />);
 
-    fireEvent.click(await screen.findByLabelText('Edit project name'));
+    await startRenaming();
     const input = screen.getByLabelText('Edit project name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Ultramarines' } });
     fireEvent.click(screen.getByLabelText('Save project name'));
@@ -144,7 +151,7 @@ describe('ProjectDetail - inline project name editing (BEA-68)', () => {
   it('shows a validation error and does not save when the name is empty', async () => {
     render(<ProjectDetail />);
 
-    fireEvent.click(await screen.findByLabelText('Edit project name'));
+    await startRenaming();
     const input = screen.getByLabelText('Edit project name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '   ' } });
     fireEvent.click(screen.getByLabelText('Save project name'));
@@ -156,7 +163,7 @@ describe('ProjectDetail - inline project name editing (BEA-68)', () => {
   it('cancels and restores the original name without saving', async () => {
     render(<ProjectDetail />);
 
-    fireEvent.click(await screen.findByLabelText('Edit project name'));
+    await startRenaming();
     const input = screen.getByLabelText('Edit project name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Ultramarines' } });
     fireEvent.click(screen.getByLabelText('Cancel project name edit'));
@@ -164,5 +171,58 @@ describe('ProjectDetail - inline project name editing (BEA-68)', () => {
     expect(screen.getByRole('heading', { name: 'Space Marines' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Save project name')).not.toBeInTheDocument();
     expect(mockUpdateProjectName).not.toHaveBeenCalled();
+  });
+});
+
+describe('ProjectDetail - page layout (BEA-95)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetProjectByIdUseCase.execute.mockResolvedValue(
+      makeProject([makeUnit('unit-1', 'Intercessors', 'INT-01')]),
+    );
+    mockUseProjectStore.mockReturnValue({
+      addUnit: mockAddUnit,
+      deleteProject: mockDeleteProject,
+      projects: [],
+      updateProjectName: mockUpdateProjectName,
+    });
+  });
+
+  it('shows each unit as a link with its full code and the steps left', async () => {
+    render(<ProjectDetail />);
+
+    expect(await screen.findByRole('link', { name: 'Intercessors' })).toHaveAttribute(
+      'href',
+      '/units/unit-1',
+    );
+    expect(screen.getByText('SM-INT-01 · 1 left')).toBeInTheDocument();
+  });
+
+  it('summarises the number of units and finished units', async () => {
+    render(<ProjectDetail />);
+
+    expect(await screen.findByText('1 unit · 0 finished')).toBeInTheDocument();
+  });
+
+  it('no longer shows a danger zone', async () => {
+    render(<ProjectDetail />);
+
+    await screen.findByRole('heading', { name: 'Space Marines' });
+    expect(screen.queryByText('Danger zone')).not.toBeInTheDocument();
+  });
+
+  it('deletes the project from the project actions menu after confirmation', async () => {
+    mockDeleteProject.mockResolvedValueOnce(undefined);
+    render(<ProjectDetail />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Project actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete project…' }));
+    expect(screen.getByRole('dialog', { name: 'Confirm Deletion' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => {
+      expect(mockDeleteProject).toHaveBeenCalledWith('project-1');
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('/');
   });
 });

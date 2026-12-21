@@ -1,14 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Unit } from '@/core/entities/Unit';
 import { Project } from '@/core/entities/Project';
 import { useProjectContext } from '@/ui/contexts/projectContext';
 import { UnitForm } from '@/ui/components/UnitForm';
 import { useProjectStore } from '@/ui/stores/projectStore';
-import { ProgressBar } from '@/ui/components/ProgressBar';
 import { Modal } from '@/ui/components/Modal';
-import { EditableName } from '@/ui/components/EditableName';
-import { UnitIcon } from '@/ui/components/Icons';
+import { EditableName, EditableNameHandle } from '@/ui/components/EditableName';
+import { PageHeader } from '@/ui/components/PageHeader';
+import { DropdownItem } from '@/ui/components/Dropdown';
+import { ProgressSummary } from '@/ui/components/ProgressSummary';
+import { UnitCard } from '@/ui/components/UnitCard';
+import { ProjectIcon } from '@/ui/components/Icons';
 
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -18,7 +21,7 @@ export function ProjectDetail() {
   const [error, setError] = useState<{ code: number; message: string } | null>(null);
   const [showUnitForm, setShowUnitForm] = useState<boolean>(false);
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false);
-  const [isDangerZoneOpen, setIsDangerZoneOpen] = useState<boolean>(false);
+  const editableNameRef = useRef<EditableNameHandle>(null);
 
   const { getProjectByIdUseCase } = useProjectContext();
   const { addUnit, deleteProject, updateProjectName } = useProjectStore();
@@ -51,15 +54,15 @@ export function ProjectDetail() {
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <p className="text-gray-500">Loading project details...</p>
+      <div className="bg-surface rounded-2xl border border-line p-5">
+        <p className="text-muted">Loading project details...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
+      <div className="bg-surface rounded-2xl border border-line p-5">
         <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
           <div className="flex">
             <div className="flex-shrink-0">
@@ -84,7 +87,7 @@ export function ProjectDetail() {
         </div>
         <Link
           to="/"
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+          className="inline-flex items-center min-h-11 px-4 rounded-lg text-base font-semibold text-white bg-ink hover:bg-stone-800"
         >
           Back to Projects
         </Link>
@@ -94,11 +97,11 @@ export function ProjectDetail() {
 
   if (!project) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <p className="text-gray-500">Project not found.</p>
+      <div className="bg-surface rounded-2xl border border-line p-5">
+        <p className="text-muted">Project not found.</p>
         <Link
           to="/"
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 mt-4"
+          className="inline-flex items-center min-h-11 px-4 rounded-lg text-base font-semibold text-white bg-ink hover:bg-stone-800 mt-4"
         >
           Back to Projects
         </Link>
@@ -106,160 +109,112 @@ export function ProjectDetail() {
     );
   }
 
+  const finishedCount = project.units.filter(
+    (unit) => unit.todos.length > 0 && unit.getCompletionRate() === 100,
+  ).length;
+  const unitCountLabel = `${project.units.length} ${project.units.length === 1 ? 'unit' : 'units'}`;
+  const sortedUnits = [...project.units].sort((a, b) => {
+    const rateDiff = b.getCompletionRate() - a.getCompletionRate();
+    if (rateDiff !== 0) return rateDiff;
+    return a.name.localeCompare(b.name);
+  });
+  const unitSubtitle = (unit: Unit) => {
+    const left = unit.todos.filter((todo) => todo.status === 'TODO').length;
+    const status = unit.todos.length > 0 && left === 0 ? 'done' : `${left} left`;
+    return `${project.code}-${unit.code} · ${status}`;
+  };
+
   return (
     <div>
-      {/* Main card */}
-      <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-        {/* Breadcrumb */}
-        <nav className="text-sm mb-6" aria-label="Breadcrumb">
-          <ol className="list-none p-0 inline-flex">
-            <li className="flex items-center">
-              <Link to="/" className="text-blue-600 hover:text-blue-800">
-                Projects
-              </Link>
-              <span className="mx-2 text-gray-400">{'>'}</span>
-            </li>
-            <li>
-              <span className="text-gray-600">{project.name}</span>
-            </li>
-          </ol>
-        </nav>
+      <PageHeader
+        back={{ to: '/', label: 'Home' }}
+        crumbs={[{ label: 'Home', to: '/' }, { label: project.name }]}
+        actionsLabel="Project actions"
+        actions={
+          <>
+            <DropdownItem onClick={() => editableNameRef.current?.startEditing()}>
+              Rename project
+            </DropdownItem>
+            <DropdownItem danger onClick={() => setShowDeleteModal(true)}>
+              Delete project…
+            </DropdownItem>
+          </>
+        }
+      />
 
-        {/* Project Header */}
-        <div className="mb-6">
-          <EditableName
-            name={project.name}
-            entityLabel="Project"
-            onSave={(newName) => updateProjectName(project.id, newName)}
-          />
-          <div className="flex items-center space-x-4">
-            <span className="text-sm text-gray-600">{project.code}</span>
-          </div>
-          <div className="flex items-center space-x-4">
-            <span className="text-lg font-semibold text-gray-800">
-              {project.getCompletionRate()}%
-            </span>
-            <ProgressBar completionRate={project.getCompletionRate()} />
-          </div>
+      {/* Project header */}
+      <div className="mb-6 flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-project-soft text-project">
+            <ProjectIcon className="h-4 w-4" />
+          </span>
+          <span className="text-sm font-semibold tracking-wide text-muted">
+            PROJECT · {project.code}
+          </span>
         </div>
-
-        {/* Units List */}
-        <div>
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-800">Units</h2>
-            <button
-              onClick={() => setShowUnitForm(true)}
-              className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-            >
-              Add Unit
-            </button>
-          </div>
-          {project.units.length === 0 ? (
-            <p className="text-sm text-gray-500 italic">
-              No units, please add new one to start your wonderful painting journey!
-            </p>
-          ) : (
-            <div className="space-y-4">
-              {[...project.units]
-                .sort((a, b) => {
-                  const rateDiff = b.getCompletionRate() - a.getCompletionRate();
-                  if (rateDiff !== 0) return rateDiff;
-                  return a.name.localeCompare(b.name);
-                })
-                .map((unit: Unit) => (
-                  <div
-                    key={unit.id}
-                    data-testid="unit-card"
-                    className="bg-amber-50 border border-amber-200 rounded-lg shadow p-4 hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="flex items-center gap-2">
-                        <UnitIcon className="w-5 h-5 text-amber-700" />
-                        <Link
-                          to={`/units/${unit.id}`}
-                          className="text-lg font-semibold text-amber-800 hover:text-amber-900"
-                        >
-                          {unit.name}
-                        </Link>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-500">
-                        {project.code}-{unit.code}
-                      </span>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-40">
-                          <ProgressBar completionRate={unit.getCompletionRate()} withLabel />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          )}
-        </div>
-
-        {/* Add Unit Modal */}
-        {showUnitForm && id && (
-          <UnitForm
-            onClose={() => setShowUnitForm(false)}
-            onSubmit={async (name: string, code: string) => {
-              const updatedProject = await addUnit(id, name, code);
-              if (updatedProject) {
-                setProject(updatedProject);
-              }
-            }}
-          />
-        )}
+        <EditableName
+          ref={editableNameRef}
+          name={project.name}
+          entityLabel="Project"
+          showEditButton={false}
+          onSave={(newName) => updateProjectName(project.id, newName)}
+        />
+        <ProgressSummary
+          completionRate={project.getCompletionRate()}
+          caption={`${unitCountLabel} · ${finishedCount} finished`}
+        />
       </div>
 
-      {/* Danger Zone - Delete Project (Accordion) */}
-      <div className="mt-4 border-2 border-red-500 rounded-lg bg-red-50">
-        <button
-          onClick={() => setIsDangerZoneOpen(!isDangerZoneOpen)}
-          className="w-full p-4 flex justify-between items-center text-left"
-          aria-expanded={isDangerZoneOpen}
-          aria-controls="danger-zone-content"
-        >
-          <h3 className="text-lg font-semibold text-red-700">Danger zone</h3>
-          <svg
-            className={`w-5 h-5 text-red-700 transition-transform ${isDangerZoneOpen ? 'rotate-180' : ''}`}
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
+      {/* Units */}
+      <section aria-labelledby="project-units-title" className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="project-units-title" className="text-xl font-bold tracking-tight">
+            Units
+          </h2>
+          <button
+            type="button"
+            onClick={() => setShowUnitForm(true)}
+            className="inline-flex items-center gap-1.5 min-h-11 rounded-full border border-ink bg-surface pl-3 pr-4 text-base font-semibold text-ink hover:bg-ground"
           >
-            <path
-              fillRule="evenodd"
-              d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-              clipRule="evenodd"
-            />
-          </svg>
-        </button>
-        {isDangerZoneOpen && (
-          <div id="danger-zone-content" className="px-4 pb-4">
-            <button
-              onClick={() => setShowDeleteModal(true)}
-              className="flex items-center gap-2 text-red-600 hover:text-red-700 underline transition-colors"
+            <svg
+              className="h-[18px] w-[18px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              aria-hidden="true"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                />
-              </svg>
-              Delete this project
-            </button>
-          </div>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add unit
+          </button>
+        </div>
+        {project.units.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-stone-400 px-4 py-6 text-center text-base text-muted">
+            No units, please add new one to start your wonderful painting journey!
+          </p>
+        ) : (
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {sortedUnits.map((unit) => (
+              <UnitCard key={unit.id} unit={unit} subtitle={unitSubtitle(unit)} />
+            ))}
+          </ul>
         )}
-      </div>
+      </section>
+
+      {/* Add Unit Modal */}
+      {showUnitForm && id && (
+        <UnitForm
+          onClose={() => setShowUnitForm(false)}
+          onSubmit={async (name: string, code: string) => {
+            const updatedProject = await addUnit(id, name, code);
+            if (updatedProject) {
+              setProject(updatedProject);
+            }
+          }}
+        />
+      )}
 
       {/* Delete Confirmation Modal */}
       {project && (
@@ -270,12 +225,12 @@ export function ProjectDetail() {
         >
           <p className="text-gray-700 mb-6">
             Warning: Deleting {project.name} will also delete its {project.units.length} units and
-            all their todos. This action cannot be undone. Continue?
+            all their steps. This action cannot be undone. Continue?
           </p>
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
             <button
               onClick={() => setShowDeleteModal(false)}
-              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+              className="min-h-11 px-4 rounded-lg border border-line bg-surface text-base font-medium text-ink hover:bg-ground transition-colors"
             >
               Cancel
             </button>
@@ -294,7 +249,7 @@ export function ProjectDetail() {
                   }
                 }
               }}
-              className="px-4 py-2 border border-transparent rounded-md text-white bg-red-600 hover:bg-red-700 transition-colors"
+              className="min-h-11 px-4 rounded-lg bg-danger text-base font-semibold text-white hover:bg-red-800 transition-colors"
             >
               Delete
             </button>

@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The app has a new mobile-friendly layout: larger buttons, cards you can tap anywhere, and rename or delete actions grouped in one menu. (BEA-95)
+- The unit page now shows your remaining steps first, with notes always visible and a "Hide done" switch next to the list. (BEA-95)
 - Project and unit cards now have distinct icons and styles so painters can tell at a glance whether a card represents a Project or a Unit. (BEA-89)
 
 ### Deprecated

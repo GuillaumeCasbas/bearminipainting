@@ -1,5 +1,37 @@
 @import 'tailwindcss';
 
+/* Design tokens (BEA-95): warm neutral ground, near-black ink,
+   blue for projects, orange for units. Completion colors keep the BEA-26 rule. */
+@theme {
+  --color-ground: #f4f2ec;
+  --color-surface: #ffffff;
+  --color-ink: #1b1a17;
+  --color-muted: #5e5b54;
+  --color-line: #e2ded4;
+  --color-track: #ece8df;
+  --color-project: #1f4fb8;
+  --color-project-soft: #e5ecfa;
+  --color-unit: #b4440e;
+  --color-unit-soft: #fbeadf;
+  --color-danger: #b42318;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-project);
+    outline-offset: 2px;
+  }
+}
+
 /* Custom toast animations */
 @layer utilities {
   .animate-slide-in-right {
@@ -15,5 +47,14 @@
   to {
     transform: translateX(0);
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

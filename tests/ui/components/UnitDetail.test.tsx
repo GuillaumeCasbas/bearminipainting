@@ -63,6 +63,12 @@ const makeProject = (overrides: Partial<Project> = {}): Project =>
     overrides.units ?? [makeUnit()],
   );
 
+// Renaming starts from the unit actions menu (BEA-95)
+const startRenaming = () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Unit actions' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Rename unit' }));
+};
+
 describe('UnitDetail - inline name editing (BEA-38)', () => {
   let mockProjects: Project[];
 
@@ -84,17 +90,18 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
     });
   });
 
-  it('should display an edit icon next to the unit name', () => {
+  it('should offer a "Rename unit" action in the unit actions menu (BEA-95)', () => {
     render(<UnitDetail />);
 
     expect(screen.getByRole('heading', { name: 'Intercessor Squad' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Edit unit name')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Unit actions' }));
+    expect(screen.getByRole('menuitem', { name: 'Rename unit' })).toBeInTheDocument();
   });
 
   it('should turn the name into a prefilled input when the edit icon is clicked', () => {
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
 
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
     expect(input.tagName).toBe('INPUT');
@@ -104,7 +111,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
   it('should display submit (✓) and cancel (✕) buttons in edit mode', () => {
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
 
     expect(screen.getByLabelText('Save unit name')).toBeInTheDocument();
     expect(screen.getByLabelText('Cancel unit name edit')).toBeInTheDocument();
@@ -115,7 +122,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
 
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Assault Squad' } });
     fireEvent.click(screen.getByLabelText('Save unit name'));
@@ -130,7 +137,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
 
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Assault Squad' } });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -143,7 +150,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
   it('should cancel and restore the original name when the cancel button is clicked', async () => {
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Changed Name' } });
     fireEvent.click(screen.getByLabelText('Cancel unit name edit'));
@@ -158,7 +165,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
   it('should show an error and block save when the name is empty', async () => {
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '' } });
     fireEvent.click(screen.getByLabelText('Save unit name'));
@@ -172,7 +179,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
   it('should show an error and block save when the name is whitespace only', async () => {
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '   ' } });
     fireEvent.click(screen.getByLabelText('Save unit name'));
@@ -186,7 +193,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
   it('should keep the input prefilled with the current name when editing starts', () => {
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
 
     expect(input).toHaveValue('Intercessor Squad');
@@ -197,7 +204,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
 
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Assault Squad' } });
     fireEvent.click(screen.getByLabelText('Save unit name'));
@@ -211,7 +218,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
   it('should clear the error when the user starts typing again', async () => {
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '' } });
     fireEvent.click(screen.getByLabelText('Save unit name'));
@@ -231,7 +238,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
   it('should not call updateUnitName when the name is unchanged', async () => {
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     fireEvent.click(screen.getByLabelText('Save unit name'));
 
     await waitFor(() => {
@@ -244,7 +251,7 @@ describe('UnitDetail - inline name editing (BEA-38)', () => {
 
     render(<UnitDetail />);
 
-    fireEvent.click(screen.getByLabelText('Edit unit name'));
+    startRenaming();
     const input = screen.getByLabelText('Edit unit name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '  Assault Squad  ' } });
     fireEvent.click(screen.getByLabelText('Save unit name'));
@@ -285,9 +292,9 @@ describe('UnitDetail - toggle DONE todos visibility (BEA-30)', () => {
 
       render(<UnitDetail />);
 
-      expect(screen.getByLabelText('Todo Assembly not completed')).toBeInTheDocument();
-      expect(screen.getByLabelText('Todo Primer not completed')).toBeInTheDocument();
-      expect(screen.getByLabelText('Todo Basecoat completed')).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Assembly', checked: false })).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Primer', checked: false })).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Basecoat', checked: true })).toBeInTheDocument();
     });
 
     it('should not show the reordering hint', () => {
@@ -296,18 +303,17 @@ describe('UnitDetail - toggle DONE todos visibility (BEA-30)', () => {
       render(<UnitDetail />);
 
       expect(
-        screen.queryByText('Reordering is only available when all todos are visible.'),
+        screen.queryByText('Show done steps to reorder.'),
       ).not.toBeInTheDocument();
     });
 
-    it('should reflect true totals in the summary line (all todos)', () => {
+    it('should show how many steps are left over all steps', () => {
       setupStoreMocks(false);
 
       render(<UnitDetail />);
 
-      // 3 total, 1 completed (over ALL todos)
-      expect(screen.getByText(/3 total,/)).toBeInTheDocument();
-      expect(screen.getByText(/1 completed/)).toBeInTheDocument();
+      // 3 steps, 1 done => 2 left
+      expect(screen.getByText('2 steps left')).toBeInTheDocument();
     });
   });
 
@@ -317,10 +323,10 @@ describe('UnitDetail - toggle DONE todos visibility (BEA-30)', () => {
 
       render(<UnitDetail />);
 
-      expect(screen.getByLabelText('Todo Assembly not completed')).toBeInTheDocument();
-      expect(screen.getByLabelText('Todo Primer not completed')).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Assembly', checked: false })).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Primer', checked: false })).toBeInTheDocument();
       // DONE todo (Basecoat) is hidden
-      expect(screen.queryByLabelText('Todo Basecoat completed')).not.toBeInTheDocument();
+      expect(screen.queryByRole('checkbox', { name: 'Basecoat' })).not.toBeInTheDocument();
     });
 
     it('should show the reordering hint when DONE todos are hidden', () => {
@@ -329,23 +335,21 @@ describe('UnitDetail - toggle DONE todos visibility (BEA-30)', () => {
       render(<UnitDetail />);
 
       expect(
-        screen.getByText('Reordering is only available when all todos are visible.'),
+        screen.getByText('Show done steps to reorder.'),
       ).toBeInTheDocument();
     });
 
-    it('should reflect true totals in the summary line (all todos, not just visible)', () => {
+    it('should count steps left over all steps, not just visible ones', () => {
       setupStoreMocks(true);
 
       render(<UnitDetail />);
 
-      // Summary computed over ALL todos: 3 total, 1 completed
-      expect(screen.getByText(/3 total,/)).toBeInTheDocument();
-      expect(screen.getByText(/1 completed/)).toBeInTheDocument();
+      expect(screen.getByText('2 steps left')).toBeInTheDocument();
     });
   });
 
   describe('All todos DONE edge case', () => {
-    it('should show a success message when all todos are DONE and DONE are hidden', () => {
+    it('should show the "Ready for the shelf" message when all todos are DONE and DONE are hidden', () => {
       const unit = makeUnit({
         todos: [
           makeTodo('todo-1', 'Assembly', 'DONE', 10),
@@ -357,10 +361,10 @@ describe('UnitDetail - toggle DONE todos visibility (BEA-30)', () => {
 
       render(<UnitDetail />);
 
-      expect(screen.getByText('All todos done 🎉')).toBeInTheDocument();
+      expect(screen.getByText('Ready for the shelf')).toBeInTheDocument();
     });
 
-    it('should keep the "Add a custom todo..." input available when all todos are DONE and hidden', () => {
+    it('should keep the "Add a step…" input available when all todos are DONE and hidden', () => {
       const unit = makeUnit({
         todos: [
           makeTodo('todo-1', 'Assembly', 'DONE', 10),
@@ -371,10 +375,10 @@ describe('UnitDetail - toggle DONE todos visibility (BEA-30)', () => {
 
       render(<UnitDetail />);
 
-      expect(screen.getByPlaceholderText('Add a custom todo...')).toBeInTheDocument();
+      expect(screen.getByPlaceholderText('Add a step…')).toBeInTheDocument();
     });
 
-    it('should not show the success message when all todos are DONE but DONE are visible', () => {
+    it('should also show the "Ready for the shelf" message when DONE todos are visible (BEA-95)', () => {
       const unit = makeUnit({
         todos: [
           makeTodo('todo-1', 'Assembly', 'DONE', 10),
@@ -385,7 +389,8 @@ describe('UnitDetail - toggle DONE todos visibility (BEA-30)', () => {
 
       render(<UnitDetail />);
 
-      expect(screen.queryByText('All todos done 🎉')).not.toBeInTheDocument();
+      expect(screen.getByText('Ready for the shelf')).toBeInTheDocument();
+      expect(screen.getByText('All done')).toBeInTheDocument();
     });
   });
 
@@ -396,8 +401,8 @@ describe('UnitDetail - toggle DONE todos visibility (BEA-30)', () => {
 
       render(<UnitDetail />);
 
-      expect(screen.getByText('No todos for this unit.')).toBeInTheDocument();
-      expect(screen.queryByText('All todos done 🎉')).not.toBeInTheDocument();
+      expect(screen.getByText('No steps yet. Add the first one below.')).toBeInTheDocument();
+      expect(screen.queryByText('Ready for the shelf')).not.toBeInTheDocument();
     });
 
     it('should show the empty state when a unit has no todos even when DONE are hidden', () => {
@@ -406,8 +411,8 @@ describe('UnitDetail - toggle DONE todos visibility (BEA-30)', () => {
 
       render(<UnitDetail />);
 
-      expect(screen.getByText('No todos for this unit.')).toBeInTheDocument();
-      expect(screen.queryByText('All todos done 🎉')).not.toBeInTheDocument();
+      expect(screen.getByText('No steps yet. Add the first one below.')).toBeInTheDocument();
+      expect(screen.queryByText('Ready for the shelf')).not.toBeInTheDocument();
     });
   });
 
@@ -457,14 +462,15 @@ describe('UnitDetail - unit notes', () => {
     jest.clearAllMocks();
   });
 
-  it('shows a clickable "add notes to this unit" link when there are no notes', () => {
+  it('always shows the Notes section with an "Add" button when there are no notes (BEA-95)', () => {
     renderWithNotes('');
-    expect(screen.getByText('add notes to this unit')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Notes' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add notes to this unit' })).toBeInTheDocument();
   });
 
   it('opens an empty textarea when the add-notes link is clicked', () => {
     renderWithNotes('');
-    fireEvent.click(screen.getByText('add notes to this unit'));
+    fireEvent.click(screen.getByRole('button', { name: 'Add notes to this unit' }));
     const textarea = screen.getByRole('textbox', { name: 'Unit notes' }) as HTMLTextAreaElement;
     expect(textarea.value).toBe('');
     expect(textarea).toHaveAttribute('maxlength', '1500');
@@ -486,14 +492,14 @@ describe('UnitDetail - unit notes', () => {
 
   it('displays the character counter while editing', () => {
     renderWithNotes('');
-    fireEvent.click(screen.getByText('add notes to this unit'));
+    fireEvent.click(screen.getByRole('button', { name: 'Add notes to this unit' }));
     expect(screen.getByText('0/1500 characters')).toBeInTheDocument();
   });
 
   it('saves the notes via the store when the save button is clicked', async () => {
     mockUpdateUnitNotes.mockResolvedValueOnce(true);
     renderWithNotes('');
-    fireEvent.click(screen.getByText('add notes to this unit'));
+    fireEvent.click(screen.getByRole('button', { name: 'Add notes to this unit' }));
     const textarea = screen.getByRole('textbox', { name: 'Unit notes' });
     fireEvent.change(textarea, { target: { value: 'Wash with nuln oil' } });
     fireEvent.click(screen.getByLabelText('Save unit notes'));
@@ -510,5 +516,131 @@ describe('UnitDetail - unit notes', () => {
     fireEvent.click(screen.getByLabelText('Cancel unit notes edit'));
     expect(mockUpdateUnitNotes).not.toHaveBeenCalled();
     expect(screen.getByText('Existing ideas')).toBeInTheDocument();
+  });
+});
+
+describe('UnitDetail - page layout (BEA-95)', () => {
+  const mockDeleteUnit = jest.fn();
+  const mockDeleteTodo = jest.fn();
+  const mockToggleTodoStatus = jest.fn();
+
+  const setViewport = (isDesktop: boolean) => {
+    window.matchMedia = (query: string) =>
+      ({
+        matches: isDesktop,
+        media: query,
+        onchange: null,
+        addListener: jest.fn(),
+        removeListener: jest.fn(),
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+        dispatchEvent: jest.fn(),
+      }) as unknown as MediaQueryList;
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUseProjectStore.mockReturnValue({
+      projects: [makeProject()],
+      toggleTodoStatus: mockToggleTodoStatus,
+      addTodo: jest.fn(),
+      deleteTodo: mockDeleteTodo,
+      deleteUnit: mockDeleteUnit,
+      reorderTodos: jest.fn(),
+      updateUnitName: jest.fn(),
+      updateUnitNotes: jest.fn(),
+    });
+    mockUseUiPreferencesStore.mockReturnValue({
+      hideDoneTodos: false,
+      setHideDoneTodos: jest.fn(),
+    });
+  });
+
+  afterEach(() => {
+    setViewport(true);
+  });
+
+  it('shows a breadcrumb to the home page and the project on large screens', () => {
+    render(<UnitDetail />);
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(breadcrumb).toHaveTextContent('Home');
+    expect(screen.getByRole('link', { name: 'Space Marines' })).toHaveAttribute(
+      'href',
+      '/projects/project-1',
+    );
+  });
+
+  it('shows a back link named after the project on small screens', () => {
+    setViewport(false);
+    render(<UnitDetail />);
+
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Space Marines' })).toHaveAttribute(
+      'href',
+      '/projects/project-1',
+    );
+  });
+
+  it('no longer shows a danger zone', () => {
+    render(<UnitDetail />);
+
+    expect(screen.queryByText('Danger zone')).not.toBeInTheDocument();
+  });
+
+  it('opens the delete confirmation from the unit actions menu', async () => {
+    mockDeleteUnit.mockResolvedValueOnce(undefined);
+    render(<UnitDetail />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Unit actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete unit…' }));
+    expect(screen.getByRole('dialog', { name: 'Confirm Deletion' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => {
+      expect(mockDeleteUnit).toHaveBeenCalledWith('unit-1');
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('/projects/project-1');
+  });
+
+  it('toggles a step when its label is clicked', () => {
+    render(<UnitDetail />);
+
+    fireEvent.click(screen.getByText('Assembly'));
+    expect(mockToggleTodoStatus).toHaveBeenCalledWith('unit-1', 'todo-1');
+  });
+
+  it('deletes a step from its trash button on large screens', () => {
+    render(<UnitDetail />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Assembly' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this step' }));
+    expect(mockDeleteTodo).toHaveBeenCalledWith('unit-1', 'todo-1');
+  });
+
+  it('deletes a step from its "more actions" menu on small screens', () => {
+    setViewport(false);
+    render(<UnitDetail />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for Assembly' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this step' }));
+    expect(mockDeleteTodo).toHaveBeenCalledWith('unit-1', 'todo-1');
+  });
+
+  it('disables the drag handles while done steps are hidden', () => {
+    mockUseUiPreferencesStore.mockReturnValue({
+      hideDoneTodos: true,
+      setHideDoneTodos: jest.fn(),
+    });
+    render(<UnitDetail />);
+
+    expect(screen.getByRole('button', { name: 'Drag to reorder Assembly' })).toBeDisabled();
+  });
+
+  it('shows the "Hide done" switch next to the steps title', () => {
+    render(<UnitDetail />);
+
+    expect(screen.getByRole('heading', { name: 'Steps' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide done steps' })).toBeInTheDocument();
   });
 });
