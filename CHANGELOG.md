@@ -13,14 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The unit page now shows your remaining steps first, with large rows you can tick with a single tap on phones and tablets. (BEA-95)
-- "Todos" are now called "Steps", and the "Hide done" switch sits right next to the list it filters. (BEA-95)
-- Dragging a step on a touch screen now needs a short press on its handle, so scrolling never moves a step by accident. (BEA-95)
-- Renaming and deleting a project or a unit now happen from a single actions menu instead of a red danger zone. (BEA-95)
-- Notes are always visible on the unit page, so your colour scheme is never more than a glance away. (BEA-95)
-- The home page puts your almost-finished miniatures first, and every card can be opened by tapping anywhere on it. (BEA-95)
-- Creating a project now opens a dialog from a "New project" button on every screen size. (BEA-95)
-- The whole app has a new, easier-to-read look with larger buttons and better contrast. (BEA-95)
+- The app has a new mobile-friendly layout: larger buttons, cards you can tap anywhere, and rename or delete actions grouped in one menu. (BEA-95)
+- The unit page now shows your remaining steps first, with notes always visible and a "Hide done" switch next to the list. (BEA-95)
 - Project and unit cards now have distinct icons and styles so painters can tell at a glance whether a card represents a Project or a Unit. (BEA-89)
 
 ### Deprecated
