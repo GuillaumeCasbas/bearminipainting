@@ -4,24 +4,23 @@ import { Todo } from "../../../src/core/entities/Todo";
 
 describe("Project", () => {
   it("should create a project with default empty units", () => {
-    const project = new Project("1", "Space Marines", "NMS");
+    const project = new Project("1", "Space Marines");
 
     expect(project.id).toBe("1");
     expect(project.name).toBe("Space Marines");
-    expect(project.code).toBe("NMS");
     expect(project.units).toEqual([]);
   });
 
   it("should create a project with units", () => {
-    const unit = new Unit("unit-1", "Intercessor", "IA-01", "1", [], '');
-    const project = new Project("1", "Space Marines", "NMS", [unit]);
+    const unit = new Unit("unit-1", "Intercessor", "1", [], '');
+    const project = new Project("1", "Space Marines", [unit]);
 
     expect(project.units).toHaveLength(1);
     expect(project.units[0].name).toBe("Intercessor");
   });
 
   it("should return 100% completion rate if no units", () => {
-    const project = new Project("1", "Space Marines", "NMS", []);
+    const project = new Project("1", "Space Marines", []);
 
     expect(project.getCompletionRate()).toBe(100);
   });
@@ -36,7 +35,7 @@ describe("Project", () => {
       new Todo("todo-5", "Basecoat", "TODO", 50),
       new Todo("todo-6", "Varnish", "TODO", 60),
     ];
-    const unit1 = new Unit("unit-1", "Intercessor", "IA-01", "1", unit1Todos, '');
+    const unit1 = new Unit("unit-1", "Intercessor", "1", unit1Todos, '');
     
     // Create a unit with 6 todos, but mark some as DONE
     const unit2Todos = [
@@ -47,9 +46,9 @@ describe("Project", () => {
       new Todo("todo-11", "Basecoat", "TODO", 50),
       new Todo("todo-12", "Varnish", "TODO", 60),
     ];
-    const unit2 = new Unit("unit-2", "Tacticus", "IA-02", "1", unit2Todos, '');
+    const unit2 = new Unit("unit-2", "Tacticus", "1", unit2Todos, '');
 
-    const project = new Project("1", "Space Marines", "NMS", [unit1, unit2]);
+    const project = new Project("1", "Space Marines", [unit1, unit2]);
 
     // unit1 has 0/6 done, unit2 has 2/6 done
     // Total: 2/12 = 16.67% -> rounded to 17%
@@ -65,16 +64,16 @@ describe("Project", () => {
       new Todo("todo-5", "Basecoat", "DONE", 50),
       new Todo("todo-6", "Varnish", "DONE", 60),
     ];
-    const unit = new Unit("unit-1", "Intercessor", "IA-01", "1", todos, '');
+    const unit = new Unit("unit-1", "Intercessor", "1", todos, '');
 
-    const project = new Project("1", "Space Marines", "NMS", [unit]);
+    const project = new Project("1", "Space Marines", [unit]);
 
     expect(project.getCompletionRate()).toBe(100);
   });
 
   it("should return 100% completion rate if units exist but have no todos", () => {
-    const unit = new Unit("unit-1", "Intercessor", "IA-01", "1", [], '');
-    const project = new Project("1", "Space Marines", "NMS", [unit]);
+    const unit = new Unit("unit-1", "Intercessor", "1", [], '');
+    const project = new Project("1", "Space Marines", [unit]);
 
     expect(project.getCompletionRate()).toBe(100);
   });

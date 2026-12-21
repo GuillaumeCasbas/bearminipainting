@@ -8,7 +8,6 @@ interface ProjectFormProps {
 
 export function ProjectForm({ showTitle = true }: ProjectFormProps = {}) {
   const [name, setName] = useState('');
-  const [code, setCode] = useState('');
   const [nameError, setNameError] = useState('');
   const { addProject, isLoading } = useProjectStore();
 
@@ -30,9 +29,8 @@ export function ProjectForm({ showTitle = true }: ProjectFormProps = {}) {
     }
 
     setNameError('');
-    await addProject(name, code);
+    await addProject(name);
     setName('');
-    setCode('');
   };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,20 +70,6 @@ export function ProjectForm({ showTitle = true }: ProjectFormProps = {}) {
               {nameError}
             </p>
           )}
-        </div>
-        <div>
-          <label htmlFor="code" className="block text-base font-medium text-ink mb-1.5">
-            Unique code
-          </label>
-          <input
-            type="text"
-            id="code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="w-full h-12 px-3.5 rounded-xl border border-line bg-surface text-base focus:outline-none focus:ring-2 focus:ring-project"
-            placeholder="e.g. ORK-001"
-            disabled={isLoading}
-          />
         </div>
         <button
           type="submit"

@@ -22,7 +22,7 @@ const makeUnit = (
         (index + 1) * 10,
       ),
   );
-  return new Unit(id, name, `UNIT-${id}`, 'project-1', todos, '');
+  return new Unit(id, name, 'project-1', todos, '');
 };
 
 describe('GetAlmostThereUnitsUseCase', () => {

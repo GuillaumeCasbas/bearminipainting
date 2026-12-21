@@ -19,14 +19,13 @@ describe('ProjectForm', () => {
     });
   });
 
-  it('should render the form with all fields', () => {
+  it('should render the form with only a name field (BEA-92)', () => {
     render(<ProjectForm />);
 
     expect(screen.getByText('Create a new project')).toBeInTheDocument();
     expect(screen.getByLabelText('Project name')).toBeInTheDocument();
-    expect(screen.getByLabelText('Unique code')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('e.g. Orks Army')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('e.g. ORK-001')).toBeInTheDocument();
+    expect(screen.queryByText(/code/i)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Create Project' })).toBeInTheDocument();
   });
 
@@ -34,28 +33,23 @@ describe('ProjectForm', () => {
     render(<ProjectForm />);
 
     const nameInput = screen.getByLabelText('Project name');
-    const codeInput = screen.getByLabelText('Unique code');
 
     fireEvent.change(nameInput, { target: { value: 'Test Project' } });
-    fireEvent.change(codeInput, { target: { value: 'TEST-001' } });
 
     expect(nameInput).toHaveValue('Test Project');
-    expect(codeInput).toHaveValue('TEST-001');
   });
 
   it('should call addProject when form is submitted', async () => {
     render(<ProjectForm />);
 
     const nameInput = screen.getByLabelText('Project name');
-    const codeInput = screen.getByLabelText('Unique code');
 
     fireEvent.change(nameInput, { target: { value: 'Test Project' } });
-    fireEvent.change(codeInput, { target: { value: 'TEST-001' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'Create Project' }));
 
     await waitFor(() => {
-      expect(mockAddProject).toHaveBeenCalledWith('Test Project', 'TEST-001');
+      expect(mockAddProject).toHaveBeenCalledWith('Test Project');
     });
   });
 
@@ -63,16 +57,13 @@ describe('ProjectForm', () => {
     render(<ProjectForm />);
 
     const nameInput = screen.getByLabelText('Project name');
-    const codeInput = screen.getByLabelText('Unique code');
 
     fireEvent.change(nameInput, { target: { value: 'Test Project' } });
-    fireEvent.change(codeInput, { target: { value: 'TEST-001' } });
 
     fireEvent.submit(screen.getByRole('form'));
 
     await waitFor(() => {
       expect(nameInput).toHaveValue('');
-      expect(codeInput).toHaveValue('');
     });
   });
 
@@ -85,11 +76,9 @@ describe('ProjectForm', () => {
     render(<ProjectForm />);
 
     const nameInput = screen.getByLabelText('Project name');
-    const codeInput = screen.getByLabelText('Unique code');
     const submitButton = screen.getByRole('button', { name: /Creating.../ });
 
     expect(nameInput).toBeDisabled();
-    expect(codeInput).toBeDisabled();
     expect(submitButton).toBeDisabled();
     expect(screen.getByText('Creating...')).toBeInTheDocument();
   });
@@ -104,11 +93,7 @@ describe('ProjectForm', () => {
     it('should display error message when name is empty on submit', async () => {
       render(<ProjectForm />);
 
-      const nameInput = screen.getByLabelText('Project name');
-      const codeInput = screen.getByLabelText('Unique code');
-
-      // Enter only code, leave name empty
-      fireEvent.change(codeInput, { target: { value: 'TEST-001' } });
+      // Leave name empty
       fireEvent.click(screen.getByRole('button', { name: 'Create Project' }));
 
       await waitFor(() => {
@@ -120,11 +105,9 @@ describe('ProjectForm', () => {
       render(<ProjectForm />);
 
       const nameInput = screen.getByLabelText('Project name');
-      const codeInput = screen.getByLabelText('Unique code');
 
       // Enter only whitespace for name
       fireEvent.change(nameInput, { target: { value: '   ' } });
-      fireEvent.change(codeInput, { target: { value: 'TEST-001' } });
       fireEvent.click(screen.getByRole('button', { name: 'Create Project' }));
 
       await waitFor(() => {
@@ -136,10 +119,8 @@ describe('ProjectForm', () => {
       render(<ProjectForm />);
 
       const nameInput = screen.getByLabelText('Project name');
-      const codeInput = screen.getByLabelText('Unique code');
 
       fireEvent.change(nameInput, { target: { value: 'Valid Project' } });
-      fireEvent.change(codeInput, { target: { value: 'TEST-001' } });
       fireEvent.click(screen.getByRole('button', { name: 'Create Project' }));
 
       await waitFor(() => {
@@ -151,10 +132,8 @@ describe('ProjectForm', () => {
       render(<ProjectForm />);
 
       const nameInput = screen.getByLabelText('Project name');
-      const codeInput = screen.getByLabelText('Unique code');
 
       // Submit with empty name to show error
-      fireEvent.change(codeInput, { target: { value: 'TEST-001' } });
       fireEvent.click(screen.getByRole('button', { name: 'Create Project' }));
 
       await waitFor(() => {
@@ -172,9 +151,7 @@ describe('ProjectForm', () => {
     it('should not call addProject when name is empty', async () => {
       render(<ProjectForm />);
 
-      const codeInput = screen.getByLabelText('Unique code');
 
-      fireEvent.change(codeInput, { target: { value: 'TEST-001' } });
       fireEvent.click(screen.getByRole('button', { name: 'Create Project' }));
 
       await waitFor(() => {

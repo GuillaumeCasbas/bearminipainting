@@ -1,25 +1,25 @@
 import { Project } from '../entities/Project';
 import { ProjectRepository } from '../ports/project.repository';
-import { CodeNotUniqueError, ProjectNameRequiredError } from '@/core/errors';
+import { ProjectNameNotUniqueError, ProjectNameRequiredError } from '@/core/errors';
 
 export class CreateProjectUseCase {
   constructor(private readonly projectRepository: ProjectRepository) {}
 
-  async execute(name: string, code: string): Promise<Project> {
+  async execute(name: string): Promise<Project> {
     // Validate name is not empty or whitespace-only
     if (!name || name.trim() === '') {
       throw new ProjectNameRequiredError();
     }
+    const trimmedName = name.trim();
 
-    // Check if code is already used
-    const existingProject = await this.projectRepository.findByCode(code);
+    // Project names are unique across the app
+    const existingProject = await this.projectRepository.findByName(trimmedName);
     if (existingProject) {
-      throw new CodeNotUniqueError(code);
+      throw new ProjectNameNotUniqueError(trimmedName);
     }
 
     // Create and save the new project
-    const id = crypto.randomUUID();
-    const newProject = new Project(id, name, code);
+    const newProject = new Project(crypto.randomUUID(), trimmedName);
     await this.projectRepository.save(newProject);
 
     return newProject;

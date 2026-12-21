@@ -1,6 +1,6 @@
 import { Unit } from '../entities/Unit';
 import { UnitRepository } from '../ports/unit.repository';
-import { UnitNotFoundError, UnitNameEmptyError } from '../errors';
+import { UnitNotFoundError, UnitNameEmptyError, UnitNameNotUniqueError } from '../errors';
 
 export class UpdateUnitNameUseCase {
   constructor(private readonly unitRepository: UnitRepository) {}
@@ -15,14 +15,15 @@ export class UpdateUnitNameUseCase {
       throw new UnitNameEmptyError();
     }
 
-    const updatedUnit = new Unit(
-      unit.id,
-      newName.trim(),
-      unit.code,
-      unit.projectId,
-      unit.todos,
-      unit.notes,
-    );
+    const trimmedName = newName.trim();
+
+    // Unit names are unique within their project (the unit itself excluded)
+    const homonym = await this.unitRepository.findByProjectIdAndName(unit.projectId, trimmedName);
+    if (homonym && homonym.id !== unitId) {
+      throw new UnitNameNotUniqueError(trimmedName);
+    }
+
+    const updatedUnit = new Unit(unit.id, trimmedName, unit.projectId, unit.todos, unit.notes);
 
     await this.unitRepository.update(updatedUnit);
     return updatedUnit;

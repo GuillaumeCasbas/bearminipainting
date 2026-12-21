@@ -120,8 +120,7 @@ export function ProjectDetail() {
   });
   const unitSubtitle = (unit: Unit) => {
     const left = unit.todos.filter((todo) => todo.status === 'TODO').length;
-    const status = unit.todos.length > 0 && left === 0 ? 'done' : `${left} left`;
-    return `${project.code}-${unit.code} · ${status}`;
+    return unit.todos.length > 0 && left === 0 ? 'Done' : `${left} left`;
   };
 
   return (
@@ -148,9 +147,7 @@ export function ProjectDetail() {
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-project-soft text-project">
             <ProjectIcon className="h-4 w-4" />
           </span>
-          <span className="text-sm font-semibold tracking-wide text-muted">
-            PROJECT · {project.code}
-          </span>
+          <span className="text-sm font-semibold tracking-wide text-muted">PROJECT</span>
         </div>
         <EditableName
           ref={editableNameRef}
@@ -207,8 +204,8 @@ export function ProjectDetail() {
       {showUnitForm && id && (
         <UnitForm
           onClose={() => setShowUnitForm(false)}
-          onSubmit={async (name: string, code: string) => {
-            const updatedProject = await addUnit(id, name, code);
+          onSubmit={async (name: string) => {
+            const updatedProject = await addUnit(id, name);
             if (updatedProject) {
               setProject(updatedProject);
             }

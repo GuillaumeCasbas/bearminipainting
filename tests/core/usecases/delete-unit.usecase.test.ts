@@ -16,7 +16,6 @@ describe('DeleteUnitUseCase', () => {
   const testUnit = new Unit(
     'unit-1',
     'Intercessor',
-    'IA-01',
     'project-1',
     [new Todo('todo-1', 'Assembly', 'TODO', 10)], ''
   );
@@ -24,7 +23,7 @@ describe('DeleteUnitUseCase', () => {
   beforeEach(() => {
     mockRepository = {
       findById: jest.fn(),
-      findByProjectIdAndCode: jest.fn(),
+      findByProjectIdAndName: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),

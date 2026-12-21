@@ -33,7 +33,7 @@ URL.revokeObjectURL = mockRevokeObjectURL;
 
 describe('SettingsPage (BEA-46)', () => {
   const validBackup = JSON.stringify([
-    { id: 'p1', name: 'Project', code: 'P1', units: [] },
+    { id: 'p1', name: 'Project', units: [] },
   ]);
 
   beforeEach(() => {

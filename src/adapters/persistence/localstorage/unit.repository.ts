@@ -18,10 +18,11 @@ export class LocalStorageUnitRepository implements UnitRepository {
     return null;
   }
 
-  async findByProjectIdAndCode(projectId: string, code: string): Promise<Unit | null> {
+  async findByProjectIdAndName(projectId: string, name: string): Promise<Unit | null> {
     const project = await this.projectRepository.findById(projectId);
     if (!project) return null;
-    return project.units.find((u) => u.code === code) ?? null;
+    const wanted = name.trim();
+    return project.units.find((u) => u.name.trim() === wanted) ?? null;
   }
 
   async create(unit: Unit): Promise<void> {
@@ -30,10 +31,7 @@ export class LocalStorageUnitRepository implements UnitRepository {
       throw new ProjectNotFoundError(unit.projectId);
     }
 
-    const updatedProject = new Project(project.id, project.name, project.code, [
-      ...project.units,
-      unit,
-    ]);
+    const updatedProject = new Project(project.id, project.name, [...project.units, unit]);
 
     await this.projectRepository.save(updatedProject);
   }
@@ -52,7 +50,7 @@ export class LocalStorageUnitRepository implements UnitRepository {
     }
 
     const updatedUnits = project.units.map((u) => (u.id === unit.id ? unit : u));
-    const updatedProject = new Project(project.id, project.name, project.code, updatedUnits);
+    const updatedProject = new Project(project.id, project.name, updatedUnits);
 
     await this.projectRepository.save(updatedProject);
   }
@@ -68,7 +66,6 @@ export class LocalStorageUnitRepository implements UnitRepository {
         const updatedProject = new Project(
           project.id,
           project.name,
-          project.code,
           project.units.filter((u) => u.id !== unitId),
         );
         await this.projectRepository.save(updatedProject);

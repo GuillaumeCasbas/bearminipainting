@@ -5,22 +5,13 @@ import { UnitNotesTooLongError } from '../errors';
 export class Unit {
   readonly id: string;
   readonly name: string;
-  readonly code: string;
   readonly projectId: string;
   readonly todos: Todo[];
   readonly notes: string;
 
-  constructor(
-    id: string,
-    name: string,
-    code: string,
-    projectId: string,
-    todos: Todo[],
-    notes: string,
-  ) {
+  constructor(id: string, name: string, projectId: string, todos: Todo[], notes: string) {
     this.id = id;
     this.name = name;
-    this.code = code;
     this.projectId = projectId;
     this.todos = todos;
     // Single source of truth: notes are trimmed here and validated after trim,

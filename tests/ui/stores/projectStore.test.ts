@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import { Project } from '@/core/entities/Project';
 import { Unit } from '@/core/entities/Unit';
-import { CodeNotUniqueError, UnitCodeNotUniqueError } from '@/core/errors';
+import { ProjectNameNotUniqueError, UnitNameNotUniqueError } from '@/core/errors';
 
 const mockCreateUnitUseCase = { execute: jest.fn() };
 const mockGetProjectByIdUseCase = { execute: jest.fn() };
@@ -28,24 +28,24 @@ jest.mock('@/di/container', () => ({
 
 import { subscribeProjectEvents, useProjectStore } from '@/ui/stores/projectStore';
 
-const makeUnit = (id: string, name: string, code: string): Unit =>
-  new Unit(id, name, code, 'project-1', [], '');
+const makeUnit = (id: string, name: string): Unit =>
+  new Unit(id, name, 'project-1', [], '');
 
 describe('projectStore addUnit', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     useProjectStore.setState({
-      projects: [new Project('project-1', 'Space Marines', 'SM', [])],
+      projects: [new Project('project-1', 'Space Marines', [])],
       isLoading: false,
       toasts: [],
     });
   });
 
   it('returns the updated project with the new unit appended', async () => {
-    const newUnit = makeUnit('unit-1', 'Intercessors', 'INT-01');
+    const newUnit = makeUnit('unit-1', 'Intercessors');
     mockCreateUnitUseCase.execute.mockResolvedValueOnce(newUnit);
 
-    const result = await useProjectStore.getState().addUnit('project-1', 'Intercessors', 'INT-01');
+    const result = await useProjectStore.getState().addUnit('project-1', 'Intercessors');
 
     expect(result).not.toBeNull();
     expect(result!.id).toBe('project-1');
@@ -55,10 +55,10 @@ describe('projectStore addUnit', () => {
   });
 
   it('updates the store state without re-fetching the project', async () => {
-    const newUnit = makeUnit('unit-2', 'Eradicators', 'ERA-01');
+    const newUnit = makeUnit('unit-2', 'Eradicators');
     mockCreateUnitUseCase.execute.mockResolvedValueOnce(newUnit);
 
-    await useProjectStore.getState().addUnit('project-1', 'Eradicators', 'ERA-01');
+    await useProjectStore.getState().addUnit('project-1', 'Eradicators');
 
     const storedProject = useProjectStore.getState().projects.find((p) => p.id === 'project-1');
     expect(storedProject!.units).toHaveLength(1);
@@ -67,10 +67,10 @@ describe('projectStore addUnit', () => {
   });
 
   it('shows a success toast after adding a unit', async () => {
-    const newUnit = makeUnit('unit-3', 'Infiltrators', 'INF-01');
+    const newUnit = makeUnit('unit-3', 'Infiltrators');
     mockCreateUnitUseCase.execute.mockResolvedValueOnce(newUnit);
 
-    await useProjectStore.getState().addUnit('project-1', 'Infiltrators', 'INF-01');
+    await useProjectStore.getState().addUnit('project-1', 'Infiltrators');
 
     const toasts = useProjectStore.getState().toasts;
     expect(toasts).toHaveLength(1);
@@ -78,10 +78,10 @@ describe('projectStore addUnit', () => {
     expect(toasts[0].message).toContain('Infiltrators');
   });
 
-  it('returns null and shows an error toast on UnitCodeNotUniqueError', async () => {
-    mockCreateUnitUseCase.execute.mockRejectedValueOnce(new UnitCodeNotUniqueError('INT-01'));
+  it('returns null and shows an error toast on UnitNameNotUniqueError', async () => {
+    mockCreateUnitUseCase.execute.mockRejectedValueOnce(new UnitNameNotUniqueError('Intercessors'));
 
-    const result = await useProjectStore.getState().addUnit('project-1', 'Intercessors', 'INT-01');
+    const result = await useProjectStore.getState().addUnit('project-1', 'Intercessors');
 
     expect(result).toBeNull();
     const toasts = useProjectStore.getState().toasts;
@@ -91,10 +91,10 @@ describe('projectStore addUnit', () => {
 
   it('does not modify the store state when the project is missing from the store', async () => {
     useProjectStore.setState({ projects: [] });
-    const newUnit = makeUnit('unit-4', 'Hellblasters', 'HEL-01');
+    const newUnit = makeUnit('unit-4', 'Hellblasters');
     mockCreateUnitUseCase.execute.mockResolvedValueOnce(newUnit);
 
-    const result = await useProjectStore.getState().addUnit('project-1', 'Hellblasters', 'HEL-01');
+    const result = await useProjectStore.getState().addUnit('project-1', 'Hellblasters');
 
     expect(result).toBeNull();
     expect(useProjectStore.getState().projects).toHaveLength(0);
@@ -108,7 +108,7 @@ describe('projectStore updateProjectName', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     useProjectStore.setState({
-      projects: [new Project('project-1', 'Space Marines', 'SM', [])],
+      projects: [new Project('project-1', 'Space Marines', [])],
       isLoading: false,
       toasts: [],
     });
@@ -179,9 +179,9 @@ describe('projectStore updateUnitNotes', () => {
   let unit: Unit;
   beforeEach(() => {
     jest.clearAllMocks();
-    unit = new Unit('unit-1', 'Intercessor', 'IA-01', 'project-1', [], 'Existing notes');
+    unit = new Unit('unit-1', 'Intercessor', 'project-1', [], 'Existing notes');
     useProjectStore.setState({
-      projects: [new Project('project-1', 'Space Marines', 'SM', [unit])],
+      projects: [new Project('project-1', 'Space Marines', [unit])],
       isLoading: false,
       toasts: [],
     });
@@ -234,13 +234,13 @@ describe('projectStore PROJECT_CREATED event', () => {
 
   it('emits PROJECT_CREATED with the project id when addProject succeeds', async () => {
     const { createProjectUseCase, getAllProjectsUseCase } = jest.requireMock('@/di/container');
-    createProjectUseCase.execute.mockResolvedValueOnce(new Project('proj-1', 'Orks', 'ORK', []));
-    getAllProjectsUseCase.execute.mockResolvedValueOnce([new Project('proj-1', 'Orks', 'ORK', [])]);
+    createProjectUseCase.execute.mockResolvedValueOnce(new Project('proj-1', 'Orks', []));
+    getAllProjectsUseCase.execute.mockResolvedValueOnce([new Project('proj-1', 'Orks', [])]);
 
     const events: { type: string; projectId?: string }[] = [];
     const unsubscribe = subscribeProjectEvents((event) => events.push(event));
 
-    await useProjectStore.getState().addProject('Orks', 'ORK');
+    await useProjectStore.getState().addProject('Orks');
 
     expect(events).toHaveLength(1);
     expect(events[0].type).toBe('PROJECT_CREATED');
@@ -251,28 +251,41 @@ describe('projectStore PROJECT_CREATED event', () => {
 
   it('does not emit PROJECT_CREATED when addProject fails', async () => {
     const { createProjectUseCase } = jest.requireMock('@/di/container');
-    createProjectUseCase.execute.mockRejectedValueOnce(new CodeNotUniqueError('ORK'));
+    createProjectUseCase.execute.mockRejectedValueOnce(new ProjectNameNotUniqueError('Orks'));
 
     const events: { type: string; projectId?: string }[] = [];
     const unsubscribe = subscribeProjectEvents((event) => events.push(event));
 
-    await useProjectStore.getState().addProject('Orks', 'ORK');
+    await useProjectStore.getState().addProject('Orks');
 
     expect(events).toHaveLength(0);
 
     unsubscribe();
   });
 
+  it('shows an error toast when the project name is already in use (BEA-92)', async () => {
+    const { createProjectUseCase } = jest.requireMock('@/di/container');
+    createProjectUseCase.execute.mockRejectedValueOnce(new ProjectNameNotUniqueError('Orks'));
+    useProjectStore.setState({ toasts: [] });
+
+    await useProjectStore.getState().addProject('Orks');
+
+    const toasts = useProjectStore.getState().toasts;
+    expect(toasts).toHaveLength(1);
+    expect(toasts[0].type).toBe('error');
+    expect(toasts[0].message).toBe('This name is already in use');
+  });
+
   it('stops delivering events after unsubscribe', async () => {
     const { createProjectUseCase, getAllProjectsUseCase } = jest.requireMock('@/di/container');
-    createProjectUseCase.execute.mockResolvedValueOnce(new Project('proj-2', 'Necrons', 'NEC', []));
-    getAllProjectsUseCase.execute.mockResolvedValueOnce([new Project('proj-2', 'Necrons', 'NEC', [])]);
+    createProjectUseCase.execute.mockResolvedValueOnce(new Project('proj-2', 'Necrons', []));
+    getAllProjectsUseCase.execute.mockResolvedValueOnce([new Project('proj-2', 'Necrons', [])]);
 
     const events: { type: string; projectId?: string }[] = [];
     const unsubscribe = subscribeProjectEvents((event) => events.push(event));
     unsubscribe();
 
-    await useProjectStore.getState().addProject('Necrons', 'NEC');
+    await useProjectStore.getState().addProject('Necrons');
 
     expect(events).toHaveLength(0);
   });

@@ -76,12 +76,7 @@ export default function ProjectList({ headerAction }: ProjectListProps = {}) {
                     {completionRate}%
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs font-semibold tracking-wide text-muted">
-                    {project.code}
-                  </span>
-                  <ProgressBar completionRate={completionRate} />
-                </div>
+                <ProgressBar completionRate={completionRate} />
               </div>
               <svg
                 className="h-5 w-5 shrink-0 text-stone-400"

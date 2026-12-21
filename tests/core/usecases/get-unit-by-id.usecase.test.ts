@@ -12,7 +12,7 @@ describe("GetUnitByIdUseCase", () => {
       lastFindByIdCall = id;
       return null;
     },
-    findByProjectIdAndCode: async (_projectId: string, _code: string): Promise<Unit | null> => null,
+    findByProjectIdAndName: async (_projectId: string, _name: string): Promise<Unit | null> => null,
     create: async (_unit: Unit): Promise<void> => {},
     update: async (_unit: Unit): Promise<void> => {},
     delete: async (_unitId: string): Promise<void> => {},
@@ -22,7 +22,7 @@ describe("GetUnitByIdUseCase", () => {
 
   it("should return a unit if found by id", async () => {
     const mockTodo = new Todo("todo-1", "Assembly", "TODO", 10);
-    const mockUnit = new Unit("unit-1", "Intercessor", "IA-01", "project-1", [mockTodo], '');
+    const mockUnit = new Unit("unit-1", "Intercessor", "project-1", [mockTodo], '');
 
     mockUnitRepository.findById = async (id: string) => {
       lastFindByIdCall = id;
@@ -34,7 +34,6 @@ describe("GetUnitByIdUseCase", () => {
     expect(result).toBeInstanceOf(Unit);
     expect(result.id).toBe("unit-1");
     expect(result.name).toBe("Intercessor");
-    expect(result.code).toBe("IA-01");
     expect(result.projectId).toBe("project-1");
     expect(result.todos).toHaveLength(1);
     expect(result.todos[0].label).toBe("Assembly");
@@ -58,7 +57,7 @@ describe("GetUnitByIdUseCase", () => {
       new Todo("todo-3", "Varnish", "TODO", 60),
       new Todo("todo-4", "Base", "TODO", 30),
     ];
-    const mockUnit = new Unit("unit-1", "Tactical Marine", "TM-01", "project-1", todos, '');
+    const mockUnit = new Unit("unit-1", "Tactical Marine", "project-1", todos, '');
 
     mockUnitRepository.findById = async (id: string) => {
       lastFindByIdCall = id;
