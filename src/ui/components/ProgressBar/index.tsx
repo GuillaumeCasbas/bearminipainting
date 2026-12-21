@@ -2,28 +2,32 @@
  * Reusable ProgressBar component for MiniPaint application
  */
 
-import { getCompletionRateColor } from '@/ui/utils/completionColors';
+import { getCompletionRateColor, getCompletionRateTextColor } from '@/ui/utils/completionColors';
 
 interface ProgressBarProps {
   className?: string;
   completionRate: number;
   withLabel?: boolean;
+  size?: 'sm' | 'md';
 }
 
 export function ProgressBar({
   className = '',
   withLabel = false,
   completionRate,
+  size = 'sm',
 }: ProgressBarProps) {
-  const color = getCompletionRateColor(completionRate);
+  const height = size === 'md' ? 'h-2.5' : 'h-1.5';
   return (
     <div className="w-full">
       {withLabel ? (
-        <div className={`font-extrabold text-${color.substring(3)}`}>{completionRate}%</div>
+        <div className={`font-bold ${getCompletionRateTextColor(completionRate)}`}>
+          {completionRate}%
+        </div>
       ) : null}
-      <div className={`w-full h-3 bg-gray-200 rounded-full ${className}`}>
+      <div className={`w-full ${height} bg-track rounded-full overflow-hidden ${className}`}>
         <div
-          className={`h-3 rounded-full ${getCompletionRateColor(completionRate)}`}
+          className={`${height} rounded-full ${getCompletionRateColor(completionRate)}`}
           style={{ width: `${completionRate}%` }}
           role="progressbar"
           aria-valuenow={completionRate}

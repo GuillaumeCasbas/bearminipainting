@@ -4,7 +4,8 @@ import {
   DndContext,
   closestCenter,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   DragEndEvent,
@@ -19,11 +20,14 @@ import { useProjectContext } from '@/ui/contexts/projectContext';
 import { useProjectStore } from '@/ui/stores/projectStore';
 import { useUiPreferencesStore } from '@/ui/stores/uiPreferencesStore';
 import { UnitNotFoundError, OrphanedUnitError } from '@/core/errors';
-import { ProgressBar } from '@/ui/components/ProgressBar';
+import { ProgressSummary } from '@/ui/components/ProgressSummary';
 import { SortableTodoRow } from '@/ui/components/UnitDetail/SortableTodoRow';
 import { Modal } from '@/ui/components/Modal';
-import { EditableName } from '@/ui/components/EditableName';
+import { EditableName, EditableNameHandle } from '@/ui/components/EditableName';
 import { UnitNotes } from '@/ui/components/UnitDetail/UnitNotes';
+import { PageHeader } from '@/ui/components/PageHeader';
+import { DropdownItem } from '@/ui/components/Dropdown';
+import { ToggleDoneTodos } from '@/ui/components/ToggleDoneTodos';
 
 export function UnitDetail() {
   const { unitId } = useParams<{ unitId: string }>();
@@ -45,12 +49,17 @@ export function UnitDetail() {
   const { hideDoneTodos } = useUiPreferencesStore();
   const [newTodoLabel, setNewTodoLabel] = useState('');
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false);
-  const [isDangerZoneOpen, setIsDangerZoneOpen] = useState<boolean>(false);
   const newTodoInputRef = useRef<HTMLInputElement>(null);
+  const editableNameRef = useRef<EditableNameHandle>(null);
 
+  // Mouse drags start after a small move; touch drags need a short press on the
+  // handle so that scrolling the page never moves a step by accident.
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: { distance: 8 },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 5 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
@@ -133,15 +142,15 @@ export function UnitDetail() {
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <p className="text-gray-500">Loading unit details...</p>
+      <div className="bg-surface rounded-2xl border border-line p-5">
+        <p className="text-muted">Loading unit details...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
+      <div className="bg-surface rounded-2xl border border-line p-5">
         <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
           <div className="flex">
             <div className="flex-shrink-0">
@@ -166,7 +175,7 @@ export function UnitDetail() {
         </div>
         <Link
           to="/"
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+          className="inline-flex items-center min-h-11 px-4 rounded-lg text-base font-semibold text-white bg-ink hover:bg-stone-800"
         >
           Back to Home
         </Link>
@@ -176,11 +185,11 @@ export function UnitDetail() {
 
   if (!unit || !project) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <p className="text-gray-500">Unit details not available.</p>
+      <div className="bg-surface rounded-2xl border border-line p-5">
+        <p className="text-muted">Unit details not available.</p>
         <Link
           to="/"
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 mt-4"
+          className="inline-flex items-center min-h-11 px-4 rounded-lg text-base font-semibold text-white bg-ink hover:bg-stone-800 mt-4"
         >
           Back to Home
         </Link>
@@ -191,87 +200,97 @@ export function UnitDetail() {
   // Sort todos by order (ascending) for display
   const sortedTodos = [...unit.todos].sort((a, b) => a.order - b.order);
   const completionRate = unit.getCompletionRate();
+  const remainingCount = sortedTodos.filter((t) => t.status !== 'DONE').length;
+  const isFinished = sortedTodos.length > 0 && remainingCount === 0;
+  const progressCaption = isFinished
+    ? 'All done'
+    : `${remainingCount} ${remainingCount === 1 ? 'step' : 'steps'} left`;
 
-  // Filtered todos for display: hide DONE todos when the toggle is off
+  // Filtered todos for display: hide DONE todos when the toggle is on
   const visibleTodos = hideDoneTodos ? sortedTodos.filter((t) => t.status !== 'DONE') : sortedTodos;
+
+  const todoRows = (todos: typeof sortedTodos) => (
+    <ol className="flex flex-col gap-2">
+      {todos.map((todo) => (
+        <SortableTodoRow
+          key={todo.id}
+          todo={todo}
+          reorderDisabled={hideDoneTodos}
+          onToggle={() => toggleTodoStatus(unit.id, todo.id)}
+          onDelete={() => deleteTodo(unit.id, todo.id)}
+        />
+      ))}
+    </ol>
+  );
 
   return (
     <div>
-      {/* Main card */}
-      <div className="bg-white rounded-lg shadow-md p-6">
-        {/* Breadcrumb */}
-        <nav className="text-sm mb-6" aria-label="Breadcrumb">
-          <ol className="list-none p-0 inline-flex">
-            <li className="flex items-center">
-              <Link to="/" className="text-blue-600 hover:text-blue-800">
-                Projects
-              </Link>
-              <span className="mx-2 text-gray-400">{'>'}</span>
-            </li>
-            <li className="flex items-center">
-              <Link to={`/projects/${project.id}`} className="text-blue-600 hover:text-blue-800">
-                {project.name}
-              </Link>
-              <span className="mx-2 text-gray-400">{'>'}</span>
-            </li>
-            <li>
-              <span className="text-gray-600">{unit.name}</span>
-            </li>
-          </ol>
-        </nav>
+      <PageHeader
+        back={{ to: `/projects/${project.id}`, label: project.name }}
+        crumbs={[
+          { label: 'Home', to: '/' },
+          { label: project.name, to: `/projects/${project.id}` },
+          { label: unit.name },
+        ]}
+        actionsLabel="Unit actions"
+        actions={
+          <>
+            <DropdownItem onClick={() => editableNameRef.current?.startEditing()}>
+              Rename unit
+            </DropdownItem>
+            <DropdownItem danger onClick={() => setShowDeleteModal(true)}>
+              Delete unit…
+            </DropdownItem>
+          </>
+        }
+      />
 
-        {/* Unit Header */}
-        <div className="mb-6">
+      {/* Unit header */}
+      <div className="mb-5 flex flex-col items-start gap-2">
+        <span className="rounded-full border border-line bg-surface px-2.5 py-1 text-sm font-semibold tracking-wide text-muted">
+          {project.code}-{unit.code}
+        </span>
+        <div className="w-full">
           <EditableName
+            ref={editableNameRef}
             name={unit.name}
             entityLabel="Unit"
+            showEditButton={false}
             onSave={(newName) => updateUnitName(unit.id, newName)}
           />
-          <UnitNotes unit={unit} onSave={(newNotes) => updateUnitNotes(unit.id, newNotes)} />
-          <div className="flex items-center space-x-4">
-            <span className="text-sm text-gray-500">
-              {project.code}-{unit.code}
-            </span>
+        </div>
+      </div>
+
+      {/* Mobile: progress, steps, notes. Desktop: steps | progress + notes */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-start">
+        <div className="md:col-start-2 md:row-start-1">
+          <ProgressSummary completionRate={completionRate} caption={progressCaption} />
+        </div>
+
+        <section
+          aria-labelledby="unit-steps-title"
+          className="flex flex-col gap-3 md:col-start-1 md:row-start-1 md:row-span-2"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="unit-steps-title" className="text-xl font-bold tracking-tight text-ink">
+              Steps
+            </h2>
+            <ToggleDoneTodos />
           </div>
-        </div>
 
-        {/* Completion Rate */}
-        <div className="mb-6">
-          <ProgressBar completionRate={completionRate} withLabel />
-        </div>
-
-        {/* Todos */}
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-2">Todos</h2>
-          <p className="text-sm text-gray-600">
-            {sortedTodos.length} total,
-            {sortedTodos.filter((t) => t.status === 'DONE').length} completed
-          </p>
-        </div>
-
-        {/* Todos List */}
-        <div>
-          {sortedTodos.length === 0 ? (
-            <p className="text-sm text-gray-500 italic">No todos for this unit.</p>
-          ) : visibleTodos.length === 0 ? (
-            <div className="py-6 text-center">
-              <p className="text-lg font-semibold text-green-600">All todos done 🎉</p>
+          {isFinished && (
+            <div className="rounded-2xl bg-green-100 px-4 py-5 text-center text-green-900">
+              <p className="text-xl font-bold">Ready for the shelf</p>
+              <p className="text-base">Every step is done. Nice work!</p>
             </div>
-          ) : hideDoneTodos ? (
+          )}
+
+          {sortedTodos.length === 0 ? (
+            <p className="text-base text-muted">No steps yet. Add the first one below.</p>
+          ) : visibleTodos.length === 0 ? null : hideDoneTodos ? (
             <>
-              <p className="text-xs text-gray-400 italic mb-2">
-                Reordering is only available when all todos are visible.
-              </p>
-              <div className="divide-y divide-gray-100">
-                {visibleTodos.map((todo) => (
-                  <SortableTodoRow
-                    key={todo.id}
-                    todo={todo}
-                    onToggle={() => toggleTodoStatus(unit.id, todo.id)}
-                    onDelete={() => deleteTodo(unit.id, todo.id)}
-                  />
-                ))}
-              </div>
+              <p className="text-sm text-muted">Show done steps to reorder.</p>
+              {todoRows(visibleTodos)}
             </>
           ) : (
             <DndContext
@@ -294,96 +313,42 @@ export function UnitDetail() {
                 items={sortedTodos.map((t) => t.id)}
                 strategy={verticalListSortingStrategy}
               >
-                <div className="divide-y divide-gray-100">
-                  {sortedTodos.map((todo) => (
-                    <SortableTodoRow
-                      key={todo.id}
-                      todo={todo}
-                      onToggle={() => toggleTodoStatus(unit.id, todo.id)}
-                      onDelete={() => deleteTodo(unit.id, todo.id)}
-                    />
-                  ))}
-                </div>
+                {todoRows(sortedTodos)}
               </SortableContext>
             </DndContext>
           )}
-        </div>
 
-        {/* Add Custom Todo Input */}
-        <div className="mt-4">
-          <div className="flex gap-2">
+          {/* Add a step */}
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleAddTodo();
+            }}
+          >
             <input
               type="text"
               value={newTodoLabel}
               onChange={(e) => setNewTodoLabel(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  handleAddTodo();
-                }
-              }}
               ref={newTodoInputRef}
-              placeholder="Add a custom todo..."
+              placeholder="Add a step…"
               autoComplete="off"
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
-              aria-label="Add custom todo"
+              className="flex-1 min-w-0 h-13 px-4 rounded-xl border border-dashed border-stone-400 bg-transparent text-base placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-project focus:border-solid focus:bg-surface"
+              aria-label="Add a step"
             />
             <button
-              onClick={handleAddTodo}
+              type="submit"
               disabled={!newTodoLabel.trim()}
-              className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-13 px-5 rounded-xl bg-ink text-base font-semibold text-white hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Add
             </button>
-          </div>
-        </div>
-      </div>
+          </form>
+        </section>
 
-      {/* Danger Zone - Delete Unit (Accordion) */}
-      <div className="mt-4 border-2 border-red-500 rounded-lg bg-red-50">
-        <button
-          onClick={() => setIsDangerZoneOpen(!isDangerZoneOpen)}
-          className="w-full p-4 flex justify-between items-center text-left"
-          aria-expanded={isDangerZoneOpen}
-          aria-controls="unit-danger-zone-content"
-        >
-          <h3 className="text-lg font-semibold text-red-700">Danger zone</h3>
-          <svg
-            className={`w-5 h-5 text-red-700 transition-transform ${isDangerZoneOpen ? 'rotate-180' : ''}`}
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-          >
-            <path
-              fillRule="evenodd"
-              d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-              clipRule="evenodd"
-            />
-          </svg>
-        </button>
-        {isDangerZoneOpen && (
-          <div id="unit-danger-zone-content" className="px-4 pb-4">
-            <button
-              onClick={() => setShowDeleteModal(true)}
-              className="flex items-center gap-2 text-red-600 hover:text-red-700 underline transition-colors"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                />
-              </svg>
-              Delete this unit
-            </button>
-          </div>
-        )}
+        <div className="md:col-start-2 md:row-start-2">
+          <UnitNotes unit={unit} onSave={(newNotes) => updateUnitNotes(unit.id, newNotes)} />
+        </div>
       </div>
 
       {/* Delete Confirmation Modal */}
@@ -397,12 +362,12 @@ export function UnitDetail() {
             Are you sure you want to delete this unit? This action cannot be undone.
           </p>
           <p className="text-sm text-red-600 mb-6">
-            Warning: All todos in this unit will also be deleted.
+            Warning: All steps in this unit will also be deleted.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
             <button
               onClick={() => setShowDeleteModal(false)}
-              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+              className="min-h-11 px-4 rounded-lg border border-line bg-surface text-base font-medium text-ink hover:bg-ground transition-colors"
             >
               Cancel
             </button>
@@ -418,7 +383,7 @@ export function UnitDetail() {
                   }
                 }
               }}
-              className="px-4 py-2 border border-transparent rounded-md text-white bg-red-600 hover:bg-red-700 transition-colors"
+              className="min-h-11 px-4 rounded-lg bg-danger text-base font-semibold text-white hover:bg-red-800 transition-colors"
             >
               Delete
             </button>

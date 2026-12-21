@@ -5,7 +5,7 @@
  * - Custom trigger element (can be a button or div)
  * - Positionable dropdown menu (right, left, bottom)
  * - Keyboard accessible (tabindex, arrow keys, Enter/Esc)
- * - Click outside to close
+ * - Click outside or choose an item to close
  */
 
 import { useState, useRef, useEffect, ReactElement, cloneElement, ReactNode } from 'react';
@@ -106,6 +106,11 @@ export function Dropdown({
           className={`absolute z-50 ${getPositionClasses()} min-w-[200px] bg-surface rounded-xl shadow-lg border border-line p-1.5`}
           role="menu"
           aria-orientation="vertical"
+          onClick={() => {
+            // Close the menu once an item has been chosen
+            setIsOpen(false);
+            onToggle?.(false);
+          }}
         >
           {children}
         </div>

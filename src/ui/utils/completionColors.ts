@@ -32,6 +32,19 @@ export const getCompletionRateColor = (rate: number): string => {
   return 'bg-green-500';
 };
 
-// Exported so ESLint sees it as used; needed to force Tailwind classes generation
-// for the dynamic `text-${color.substring(3)}` label in ProgressBar.
-export const textColors = 'text-red-500 text-yellow-500 text-green-500 text-orange-500';
+/**
+ * Returns the Tailwind CSS text color class matching the completion rate.
+ * Uses darker shades of the same hues so labels stay readable (WCAG AA).
+ */
+export const getCompletionRateTextColor = (rate: number): string => {
+  if (rate < COMPLETION_RATE_RED_THRESHOLD) {
+    return 'text-red-700';
+  }
+  if (rate < COMPLETION_RATE_YELLOW_THRESHOLD) {
+    return 'text-orange-700';
+  }
+  if (rate < COMPLETION_RATE_GREEN_THRESHOLD) {
+    return 'text-yellow-700';
+  }
+  return 'text-green-700';
+};
