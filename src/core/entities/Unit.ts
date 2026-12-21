@@ -15,8 +15,8 @@ export class Unit {
     name: string,
     code: string,
     projectId: string,
-    todos: Todo[] = [],
-    notes: string = '',
+    todos: Todo[],
+    notes: string,
   ) {
     this.id = id;
     this.name = name;

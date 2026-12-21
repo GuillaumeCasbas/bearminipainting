@@ -18,7 +18,7 @@ describe('UpdateUnitNameUseCase', () => {
     new Todo('todo-2', 'Primer', 'DONE', 20),
   ];
 
-  const testUnit = new Unit('unit-1', 'Original Name', 'ORIG-01', 'project-1', testTodos);
+  const testUnit = new Unit('unit-1', 'Original Name', 'ORIG-01', 'project-1', testTodos, '');
 
   beforeEach(() => {
     mockRepository = {

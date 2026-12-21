@@ -39,7 +39,7 @@ describe('LocalStorageDataManagementRepository (BEA-46)', () => {
       new Project('project-1', 'Space Marines', 'SM', [
         new Unit('unit-1', 'Intercessor', 'IA-01', 'project-1', [
           new Todo('todo-1', 'Assembly', 'TODO', 10),
-        ]),
+        ], ''),
       ]),
     ];
     await repository.replaceAll(newProjects);

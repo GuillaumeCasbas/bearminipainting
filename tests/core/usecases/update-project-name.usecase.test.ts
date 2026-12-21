@@ -17,7 +17,7 @@ const makeRepository = (projects: Project[]): ProjectRepository => ({
 });
 
 const makeProject = (id: string, name: string): Project =>
-  new Project(id, name, 'SM', [new Unit('unit-1', 'Intercessors', 'INT-01', id)]);
+  new Project(id, name, 'SM', [new Unit('unit-1', 'Intercessors', 'INT-01', id, [], '')]);
 
 describe('UpdateProjectNameUseCase', () => {
   it('renames the project and persists the trimmed name', async () => {

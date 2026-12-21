@@ -18,7 +18,7 @@ describe('DeleteUnitUseCase', () => {
     'Intercessor',
     'IA-01',
     'project-1',
-    [new Todo('todo-1', 'Assembly', 'TODO', 10)]
+    [new Todo('todo-1', 'Assembly', 'TODO', 10)], ''
   );
 
   beforeEach(() => {

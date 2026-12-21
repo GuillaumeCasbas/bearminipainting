@@ -22,7 +22,7 @@ describe("GetUnitByIdUseCase", () => {
 
   it("should return a unit if found by id", async () => {
     const mockTodo = new Todo("todo-1", "Assembly", "TODO", 10);
-    const mockUnit = new Unit("unit-1", "Intercessor", "IA-01", "project-1", [mockTodo]);
+    const mockUnit = new Unit("unit-1", "Intercessor", "IA-01", "project-1", [mockTodo], '');
 
     mockUnitRepository.findById = async (id: string) => {
       lastFindByIdCall = id;
@@ -58,7 +58,7 @@ describe("GetUnitByIdUseCase", () => {
       new Todo("todo-3", "Varnish", "TODO", 60),
       new Todo("todo-4", "Base", "TODO", 30),
     ];
-    const mockUnit = new Unit("unit-1", "Tactical Marine", "TM-01", "project-1", todos);
+    const mockUnit = new Unit("unit-1", "Tactical Marine", "TM-01", "project-1", todos, '');
 
     mockUnitRepository.findById = async (id: string) => {
       lastFindByIdCall = id;

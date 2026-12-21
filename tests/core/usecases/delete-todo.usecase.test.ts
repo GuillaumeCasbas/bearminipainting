@@ -23,7 +23,7 @@ describe("DeleteTodoUseCase", () => {
       new Todo("todo-1", "First todo", "TODO", 10),
       new Todo("todo-2", "Second todo", "TODO", 20),
       new Todo("todo-3", "Third todo", "DONE", 30),
-    ]
+    ], ''
   );
 
   beforeEach(() => {
@@ -113,7 +113,7 @@ describe("DeleteTodoUseCase", () => {
         "Single Todo Unit",
         "ST-001",
         "project-1",
-        [new Todo("todo-only", "Only todo", "TODO", 10)]
+        [new Todo("todo-only", "Only todo", "TODO", 10)], ''
       );
 
       mockRepository.findById = jest.fn().mockResolvedValue(singleTodoUnit);
@@ -130,7 +130,7 @@ describe("DeleteTodoUseCase", () => {
         "Empty Unit",
         "EU-001",
         "project-1",
-        []
+        [], ''
       );
 
       mockRepository.findById = jest.fn().mockResolvedValue(emptyUnit);

@@ -53,7 +53,7 @@ describe("GetProjectByIdUseCase", () => {
   });
 
   it("should return a project with units", async () => {
-    const mockUnit = new Unit("unit-1", "Intercessor", "IA-01", "1");
+    const mockUnit = new Unit("unit-1", "Intercessor", "IA-01", "1", [], '');
     const mockProject = new Project("1", "Space Marines", "NMS", [mockUnit]);
 
     mockRepository.findById = async (id: string) => {

@@ -36,7 +36,7 @@ const makeTodo = (id: string, label: string, status: 'TODO' | 'DONE', order: num
   new Todo(id, label, status, order);
 
 const makeUnit = (id: string, name: string, code: string): Unit =>
-  new Unit(id, name, code, 'project-1', [makeTodo('todo-1', 'Assembly', 'TODO', 10)]);
+  new Unit(id, name, code, 'project-1', [makeTodo('todo-1', 'Assembly', 'TODO', 10)], '');
 
 const makeProject = (units: Unit[]): Project =>
   new Project('project-1', 'Space Marines', 'SM', units);

@@ -97,7 +97,7 @@ describe('LocalStorageProjectRepository Integration', () => {
   });
 
   it('should save and find a project with units', async () => {
-    const unit = new Unit('unit-1', 'Intercessor', 'IA-01', 'test-id-1');
+    const unit = new Unit('unit-1', 'Intercessor', 'IA-01', 'test-id-1', [], '');
     const project = new Project('test-id-1', 'Test Project', 'TEST-001', [unit]);
 
     await repository.save(project);

@@ -99,7 +99,7 @@ describe("CreateUnitUseCase", () => {
       "Existing Unit",
       VALID_CODE,
       PROJECT_ID,
-      []
+      [], ''
     );
 
     mockRepository.findByProjectIdAndCode = async (
