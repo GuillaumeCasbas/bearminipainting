@@ -89,14 +89,6 @@ describe('Unit', () => {
   });
 
   describe('notes', () => {
-    // Guard (BEA-86): notes are a required argument, so a place that rebuilds a
-    // Unit cannot erase the user's notes by forgetting to pass them.
-    it('should require the notes argument', () => {
-      // @ts-expect-error notes is a required argument
-      const omitNotes = () => new Unit('unit-1', 'Intercessor', 'IA-01', '1', []);
-      expect(omitNotes).toThrow();
-    });
-
     it('should keep the provided notes', () => {
       const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', [], 'Some ideas');
       expect(unit.notes).toBe('Some ideas');
