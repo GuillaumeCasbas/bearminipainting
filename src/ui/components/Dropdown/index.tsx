@@ -20,7 +20,7 @@ interface DropdownProps {
   /** Dropdown menu items */
   children: ReactNode;
   /** Position of dropdown relative to trigger */
-  position?: 'right' | 'left' | 'bottom';
+  position?: 'right' | 'left' | 'bottom' | 'bottom-end';
   /** Custom className for dropdown container */
   className?: string;
   /** Whether dropdown is initially open */
@@ -81,6 +81,8 @@ export function Dropdown({
         return 'right-full mr-2';
       case 'bottom':
         return 'top-full mt-2';
+      case 'bottom-end':
+        return 'top-full right-0 mt-2';
       case 'right':
       default:
         return 'left-full ml-2';
@@ -101,7 +103,7 @@ export function Dropdown({
       {/* Dropdown menu */}
       {isOpen && (
         <div
-          className={`absolute z-50 ${getPositionClasses()} min-w-[140px] bg-white rounded-md shadow-lg border border-gray-200 py-1`}
+          className={`absolute z-50 ${getPositionClasses()} min-w-[200px] bg-surface rounded-xl shadow-lg border border-line p-1.5`}
           role="menu"
           aria-orientation="vertical"
         >
@@ -133,8 +135,8 @@ export function DropdownItem({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`w-full text-left px-4 py-2 text-sm transition-colors ${
-        danger ? 'text-red-700 hover:bg-red-50' : 'text-gray-700 hover:bg-gray-100'
+      className={`w-full min-h-12 text-left px-3 rounded-lg text-base font-medium whitespace-nowrap transition-colors ${
+        danger ? 'text-danger hover:bg-red-50' : 'text-ink hover:bg-ground'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
       role="menuitem"
       tabIndex={0}

@@ -40,22 +40,20 @@ export function App() {
 
   return (
     <Router basename={BASE_PATH}>
-      <div className="min-h-screen flex flex-col bg-gray-100">
-        <div className="flex-1 flex flex-col p-8">
-          <div className="max-w-4xl mx-auto w-full flex flex-col flex-1">
-            <Navbar />
-            <AppBanner />
-            <main className="flex-1">
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/projects/:id" element={<ProjectDetail />} />
-                <Route path="/units/:unitId" element={<UnitDetail />} />
-              </Routes>
-            </main>
-            <Footer />
-          </div>
+      <div className="min-h-screen flex flex-col bg-ground text-ink">
+        <Navbar />
+        <div className="flex-1 w-full max-w-4xl mx-auto px-4 pt-5 pb-28 md:px-6 md:pt-8 md:pb-12 flex flex-col">
+          <AppBanner />
+          <main className="flex-1">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/projects/:id" element={<ProjectDetail />} />
+              <Route path="/units/:unitId" element={<UnitDetail />} />
+            </Routes>
+          </main>
+          <Footer />
         </div>
         <ToastContainer />
       </div>
