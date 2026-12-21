@@ -6,7 +6,7 @@ BearMiniPainting is built for miniature painters of any kind: Warhammer armies, 
 
 ## Features
 
-- **Projects** — create projects with a unique code to organize your painting sessions.
+- **Projects** — create projects with a unique name to organize your painting sessions.
 - **Units** — break a project down into units, each with its own default painting steps (Assembly, Primer, Basecoat, Effects, Base, Varnish).
 - **Custom todos** — add your own painting steps to any unit.
 - **Progress tracking** — toggle steps as done and see live completion rates for units and projects.
