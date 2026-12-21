@@ -14,7 +14,7 @@ describe('LocalStorageDataManagementRepository (BEA-46)', () => {
 
   it('returns the raw persisted JSON string of all projects', async () => {
     const rawData = JSON.stringify([
-      { id: 'project-1', name: 'Space Marines', code: 'SM', units: [] },
+      { id: 'project-1', name: 'Space Marines', units: [] },
     ]);
     localStorage.setItem(STORAGE_KEY, rawData);
 
@@ -32,12 +32,12 @@ describe('LocalStorageDataManagementRepository (BEA-46)', () => {
   it('replaces all persisted projects with the given data', async () => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify([{ id: 'old-project', name: 'Old', code: 'OLD', units: [] }]),
+      JSON.stringify([{ id: 'old-project', name: 'Old', units: [] }]),
     );
 
     const newProjects: Project[] = [
-      new Project('project-1', 'Space Marines', 'SM', [
-        new Unit('unit-1', 'Intercessor', 'IA-01', 'project-1', [
+      new Project('project-1', 'Space Marines', [
+        new Unit('unit-1', 'Intercessor', 'project-1', [
           new Todo('todo-1', 'Assembly', 'TODO', 10),
         ], ''),
       ]),
@@ -50,7 +50,7 @@ describe('LocalStorageDataManagementRepository (BEA-46)', () => {
   it('clears persisted projects when replacing with an empty array', async () => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify([{ id: 'old-project', name: 'Old', code: 'OLD', units: [] }]),
+      JSON.stringify([{ id: 'old-project', name: 'Old', units: [] }]),
     );
 
     await repository.replaceAll([]);
@@ -61,7 +61,7 @@ describe('LocalStorageDataManagementRepository (BEA-46)', () => {
   it('never touches UI preferences storage', async () => {
     localStorage.setItem('minipaint_ui_preferences', JSON.stringify({ hideDone: true }));
 
-    await repository.replaceAll([new Project('p1', 'P', 'P')]);
+    await repository.replaceAll([new Project('p1', 'P')]);
 
     expect(localStorage.getItem('minipaint_ui_preferences')).toBe(
       JSON.stringify({ hideDone: true }),

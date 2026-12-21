@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { Modal } from '../Modal';
-import { UNIT_CODE_REGEX } from '@/core/constants/unit-code';
 
 interface UnitFormProps {
   onClose: () => void;
-  onSubmit: (name: string, code: string) => Promise<void>;
+  onSubmit: (name: string) => Promise<void>;
 }
 
 export function UnitForm({ onClose, onSubmit }: UnitFormProps) {
   const [name, setName] = useState('');
-  const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -22,19 +20,8 @@ export function UnitForm({ onClose, onSubmit }: UnitFormProps) {
       return;
     }
 
-    if (!code.trim()) {
-      setError('Unit code cannot be empty');
-      return;
-    }
-    if (!UNIT_CODE_REGEX.test(code)) {
-      setError(
-        'Unit code contains invalid characters. Only letters, numbers and hyphens are allowed.',
-      );
-      return;
-    }
-
     try {
-      await onSubmit(name, code);
+      await onSubmit(name);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
@@ -55,7 +42,7 @@ export function UnitForm({ onClose, onSubmit }: UnitFormProps) {
       )}
 
       <form onSubmit={handleSubmit}>
-        <div className="mb-4">
+        <div className="mb-6">
           <label htmlFor="unit-form-name" className="block text-base font-medium text-ink mb-1.5">
             Name *
           </label>
@@ -67,21 +54,6 @@ export function UnitForm({ onClose, onSubmit }: UnitFormProps) {
             className="w-full h-12 px-3.5 rounded-xl border border-line bg-surface text-base focus:outline-none focus:ring-2 focus:ring-project"
             required
           />
-        </div>
-
-        <div className="mb-6">
-          <label htmlFor="unit-form-code" className="block text-base font-medium text-ink mb-1.5">
-            Unit Code *
-          </label>
-          <input
-            id="unit-form-code"
-            type="text"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="w-full h-12 px-3.5 rounded-xl border border-line bg-surface text-base focus:outline-none focus:ring-2 focus:ring-project"
-            required
-          />
-          <p className="text-sm text-muted mt-1.5">Only letters, numbers, and hyphens allowed</p>
         </div>
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">

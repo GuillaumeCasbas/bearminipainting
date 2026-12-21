@@ -1,24 +1,19 @@
 import { BaseError } from './base.error';
 
-export class CodeNotUniqueError extends BaseError {
-  readonly code: string;
+export const NAME_ALREADY_IN_USE_MESSAGE = 'This name is already in use';
 
-  constructor(code: string) {
-    super(`Code '${code}' is not unique`);
-    this.code = code;
-    this.name = 'CodeNotUniqueError';
+export class ProjectNameNotUniqueError extends BaseError {
+  readonly projectName: string;
+
+  constructor(projectName: string) {
+    super(NAME_ALREADY_IN_USE_MESSAGE);
+    this.projectName = projectName;
   }
 }
 
 export class ProjectNotFoundError extends BaseError {
   constructor(id: string) {
     super(`Project with id '${id}' not found`);
-  }
-}
-
-export class ProjectCodeNotFoundError extends BaseError {
-  constructor(code: string) {
-    super(`Project with code '${code}' not found`);
   }
 }
 

@@ -1,6 +1,10 @@
 import { Project } from '../entities/Project';
 import { ProjectRepository } from '../ports/project.repository';
-import { ProjectNotFoundError, ProjectNameRequiredError } from '../errors';
+import {
+  ProjectNotFoundError,
+  ProjectNameRequiredError,
+  ProjectNameNotUniqueError,
+} from '../errors';
 
 export class UpdateProjectNameUseCase {
   constructor(private readonly projectRepository: ProjectRepository) {}
@@ -13,7 +17,15 @@ export class UpdateProjectNameUseCase {
     if (!newName || newName.trim() === '') {
       throw new ProjectNameRequiredError();
     }
-    const updatedProject = new Project(project.id, newName.trim(), project.code, project.units);
+    const trimmedName = newName.trim();
+
+    // Project names are unique across the app (the project itself excluded)
+    const homonym = await this.projectRepository.findByName(trimmedName);
+    if (homonym && homonym.id !== projectId) {
+      throw new ProjectNameNotUniqueError(trimmedName);
+    }
+
+    const updatedProject = new Project(project.id, trimmedName, project.units);
     await this.projectRepository.save(updatedProject);
     return updatedProject;
   }

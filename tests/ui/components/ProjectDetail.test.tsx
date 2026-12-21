@@ -35,11 +35,11 @@ jest.mock('../../../src/ui/stores/projectStore', () => ({
 const makeTodo = (id: string, label: string, status: 'TODO' | 'DONE', order: number) =>
   new Todo(id, label, status, order);
 
-const makeUnit = (id: string, name: string, code: string): Unit =>
-  new Unit(id, name, code, 'project-1', [makeTodo('todo-1', 'Assembly', 'TODO', 10)], '');
+const makeUnit = (id: string, name: string): Unit =>
+  new Unit(id, name, 'project-1', [makeTodo('todo-1', 'Assembly', 'TODO', 10)], '');
 
 const makeProject = (units: Unit[]): Project =>
-  new Project('project-1', 'Space Marines', 'SM', units);
+  new Project('project-1', 'Space Marines', units);
 
 // Renaming starts from the project actions menu (BEA-95)
 const startRenaming = async () => {
@@ -61,15 +61,13 @@ describe('ProjectDetail add unit', () => {
 
   it('displays the newly added unit immediately without re-fetching the project', async () => {
     mockGetProjectByIdUseCase.execute.mockResolvedValueOnce(makeProject([]));
-    const updatedProject = makeProject([makeUnit('unit-1', 'Intercessors', 'INT-01')]);
+    const updatedProject = makeProject([makeUnit('unit-1', 'Intercessors')]);
     mockAddUnit.mockResolvedValueOnce(updatedProject);
 
     render(<ProjectDetail />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Add unit' }));
-    const [nameInput, codeInput] = screen.getAllByRole('textbox');
-    fireEvent.change(nameInput, { target: { value: 'Intercessors' } });
-    fireEvent.change(codeInput, { target: { value: 'INT-01' } });
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Intercessors' } });
     fireEvent.click(screen.getByText('Submit'));
 
     expect(await screen.findByText('Intercessors')).toBeInTheDocument();
@@ -78,7 +76,7 @@ describe('ProjectDetail add unit', () => {
     await waitFor(() => {
       expect(mockGetProjectByIdUseCase.execute).toHaveBeenCalledTimes(1);
     });
-    expect(mockAddUnit).toHaveBeenCalledWith('project-1', 'Intercessors', 'INT-01');
+    expect(mockAddUnit).toHaveBeenCalledWith('project-1', 'Intercessors');
   });
 
   it('keeps the previous display when addUnit returns null', async () => {
@@ -88,9 +86,7 @@ describe('ProjectDetail add unit', () => {
     render(<ProjectDetail />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Add unit' }));
-    const [nameInput, codeInput] = screen.getAllByRole('textbox');
-    fireEvent.change(nameInput, { target: { value: 'Intercessors' } });
-    fireEvent.change(codeInput, { target: { value: 'INT-01' } });
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Intercessors' } });
     fireEvent.click(screen.getByText('Submit'));
 
     await waitFor(() => {
@@ -178,7 +174,7 @@ describe('ProjectDetail - page layout (BEA-95)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetProjectByIdUseCase.execute.mockResolvedValue(
-      makeProject([makeUnit('unit-1', 'Intercessors', 'INT-01')]),
+      makeProject([makeUnit('unit-1', 'Intercessors')]),
     );
     mockUseProjectStore.mockReturnValue({
       addUnit: mockAddUnit,
@@ -188,14 +184,14 @@ describe('ProjectDetail - page layout (BEA-95)', () => {
     });
   });
 
-  it('shows each unit as a link with its full code and the steps left', async () => {
+  it('shows each unit as a link with the steps left', async () => {
     render(<ProjectDetail />);
 
     expect(await screen.findByRole('link', { name: 'Intercessors' })).toHaveAttribute(
       'href',
       '/units/unit-1',
     );
-    expect(screen.getByText('SM-INT-01 · 1 left')).toBeInTheDocument();
+    expect(screen.getByText('1 left')).toBeInTheDocument();
   });
 
   it('summarises the number of units and finished units', async () => {

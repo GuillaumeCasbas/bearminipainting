@@ -14,7 +14,6 @@ interface StoredTodo {
 interface StoredUnit {
   id: string;
   name: string;
-  code: string;
   projectId: string;
   todos: StoredTodo[];
   notes?: string;
@@ -23,7 +22,6 @@ interface StoredUnit {
 interface StoredProject {
   id: string;
   name: string;
-  code: string;
   units: StoredUnit[];
 }
 
@@ -41,9 +39,10 @@ export class LocalStorageProjectRepository implements ProjectRepository {
     return projects.find((p) => p.id === id) ?? null;
   }
 
-  async findByCode(code: string): Promise<Project | null> {
+  async findByName(name: string): Promise<Project | null> {
     const projects = this.getAllFromStorage();
-    return projects.find((p) => p.code === code) ?? null;
+    const wanted = name.trim();
+    return projects.find((p) => p.name.trim() === wanted) ?? null;
   }
 
   async findAll(): Promise<Project[]> {
@@ -70,7 +69,6 @@ export class LocalStorageProjectRepository implements ProjectRepository {
                 new Unit(
                   unitItem.id,
                   unitItem.name,
-                  unitItem.code,
                   unitItem.projectId,
                   unitItem.todos
                     ? unitItem.todos.map(
@@ -87,7 +85,7 @@ export class LocalStorageProjectRepository implements ProjectRepository {
                 ),
             )
           : [];
-        return new Project(item.id, item.name, item.code, units);
+        return new Project(item.id, item.name, units);
       });
     } catch {
       return [];

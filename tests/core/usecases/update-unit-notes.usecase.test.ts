@@ -8,7 +8,6 @@ const makeUnit = (notes = ''): Unit =>
   new Unit(
     'unit-1',
     'Intercessor',
-    'IA-01',
     'project-1',
     [new Todo('todo-1', 'Assembly', 'TODO', 10)],
     notes,
@@ -39,7 +38,6 @@ describe('UpdateUnitNotesUseCase', () => {
     const result = await useCase.execute('unit-1', 'New notes');
 
     expect(result.name).toBe('Intercessor');
-    expect(result.code).toBe('IA-01');
     expect(result.projectId).toBe('project-1');
     expect(result.todos).toHaveLength(1);
   });

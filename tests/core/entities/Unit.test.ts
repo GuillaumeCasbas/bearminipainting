@@ -4,18 +4,17 @@ import { UnitNotesTooLongError } from '../../../src/core/errors';
 
 describe('Unit', () => {
   it('should create a unit with an empty todo list', () => {
-    const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', [], '');
+    const unit = new Unit('unit-1', 'Intercessor', '1', [], '');
 
     expect(unit.id).toBe('unit-1');
     expect(unit.name).toBe('Intercessor');
-    expect(unit.code).toBe('IA-01');
     expect(unit.projectId).toBe('1');
     expect(unit.todos).toEqual([]);
   });
 
   it('should create a unit with custom todos', () => {
     const todos = [new Todo('todo-1', 'Custom Task', 'TODO', 10)];
-    const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', todos, '');
+    const unit = new Unit('unit-1', 'Intercessor', '1', todos, '');
 
     expect(unit.todos).toHaveLength(1);
     expect(unit.todos[0].label).toBe('Custom Task');
@@ -24,7 +23,7 @@ describe('Unit', () => {
   // Tests for getCompletionRate method
   describe('getCompletionRate', () => {
     it('should return 100 when unit has no todos', () => {
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', [], '');
+      const unit = new Unit('unit-1', 'Intercessor', '1', [], '');
 
       expect(unit.getCompletionRate()).toBe(100);
     });
@@ -35,7 +34,7 @@ describe('Unit', () => {
         new Todo('todo-2', 'Primer', 'DONE', 20),
         new Todo('todo-3', 'Base', 'DONE', 30),
       ];
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', todos, '');
+      const unit = new Unit('unit-1', 'Intercessor', '1', todos, '');
 
       expect(unit.getCompletionRate()).toBe(100);
     });
@@ -46,7 +45,7 @@ describe('Unit', () => {
         new Todo('todo-2', 'Primer', 'TODO', 20),
         new Todo('todo-3', 'Base', 'TODO', 30),
       ];
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', todos, '');
+      const unit = new Unit('unit-1', 'Intercessor', '1', todos, '');
 
       expect(unit.getCompletionRate()).toBe(0);
     });
@@ -60,7 +59,7 @@ describe('Unit', () => {
         new Todo('todo-5', 'Basecoat', 'TODO', 50),
         new Todo('todo-6', 'Varnish', 'TODO', 60),
       ];
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', todos, '');
+      const unit = new Unit('unit-1', 'Intercessor', '1', todos, '');
 
       expect(unit.getCompletionRate()).toBe(50);
     });
@@ -71,7 +70,7 @@ describe('Unit', () => {
         new Todo('todo-2', 'Primer', 'DONE', 20),
         new Todo('todo-3', 'Base', 'TODO', 30),
       ];
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', todos, '');
+      const unit = new Unit('unit-1', 'Intercessor', '1', todos, '');
 
       expect(unit.getCompletionRate()).toBe(67);
     });
@@ -82,7 +81,7 @@ describe('Unit', () => {
         new Todo('todo-2', 'Primer', 'TODO', 20),
         new Todo('todo-3', 'Base', 'TODO', 30),
       ];
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', todos, '');
+      const unit = new Unit('unit-1', 'Intercessor', '1', todos, '');
 
       expect(unit.getCompletionRate()).toBe(33);
     });
@@ -90,32 +89,32 @@ describe('Unit', () => {
 
   describe('notes', () => {
     it('should keep the provided notes', () => {
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', [], 'Some ideas');
+      const unit = new Unit('unit-1', 'Intercessor', '1', [], 'Some ideas');
       expect(unit.notes).toBe('Some ideas');
     });
 
     it('should reject notes longer than 1500 characters', () => {
       const tooLong = 'a'.repeat(1501);
-      expect(() => new Unit('unit-1', 'Intercessor', 'IA-01', '1', [], tooLong)).toThrow(
+      expect(() => new Unit('unit-1', 'Intercessor', '1', [], tooLong)).toThrow(
         UnitNotesTooLongError,
       );
     });
 
     it('should trim the provided notes', () => {
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', [], '  Some ideas  ');
+      const unit = new Unit('unit-1', 'Intercessor', '1', [], '  Some ideas  ');
       expect(unit.notes).toBe('Some ideas');
     });
 
     it('should accept notes whose trimmed length is exactly 1500 characters even if longer before trim', () => {
       const maxAfterTrim = 'a'.repeat(1500);
       const notes = `  ${maxAfterTrim}  `;
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', [], notes);
+      const unit = new Unit('unit-1', 'Intercessor', '1', [], notes);
       expect(unit.notes).toBe(maxAfterTrim);
     });
 
     it('should accept notes of exactly 1500 characters', () => {
       const max = 'a'.repeat(1500);
-      const unit = new Unit('unit-1', 'Intercessor', 'IA-01', '1', [], max);
+      const unit = new Unit('unit-1', 'Intercessor', '1', [], max);
       expect(unit.notes).toBe(max);
     });
   });

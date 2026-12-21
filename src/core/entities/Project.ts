@@ -3,13 +3,11 @@ import { Unit } from './Unit';
 export class Project {
   readonly id: string;
   readonly name: string;
-  readonly code: string;
   readonly units: Unit[];
 
-  constructor(id: string, name: string, code: string, units: Unit[] = []) {
+  constructor(id: string, name: string, units: Unit[] = []) {
     this.id = id;
     this.name = name;
-    this.code = code;
     this.units = units;
   }
 

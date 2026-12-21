@@ -14,13 +14,13 @@ describe('ToggleTodoStatusUseCase', () => {
   let useCase: ToggleTodoStatusUseCase;
 
   const createTestUnitWithTodos = (todos: Todo[] = []): Unit => {
-    return new Unit(UNIT_ID, 'Test Unit', 'TU-01', PROJECT_ID, todos, '');
+    return new Unit(UNIT_ID, 'Test Unit', PROJECT_ID, todos, '');
   };
 
   beforeEach(() => {
     mockRepository = {
       findById: async (): Promise<Unit | null> => null,
-      findByProjectIdAndCode: async (): Promise<Unit | null> => null,
+      findByProjectIdAndName: async (): Promise<Unit | null> => null,
       create: async (): Promise<void> => {},
       update: async (): Promise<void> => {},
       delete: async (): Promise<void> => {},
@@ -121,7 +121,7 @@ describe('ToggleTodoStatusUseCase', () => {
   // propagate unit.notes here would silently erase the user's notes on toggle.
   it('preserves the unit notes when toggling a todo', async () => {
     const todos = [new Todo('todo-1', 'Assembly', 'DONE', 10)];
-    const unit = new Unit('unit-1', 'Intercessor', 'IA-01', 'project-1', todos, 'My notes');
+    const unit = new Unit('unit-1', 'Intercessor', 'project-1', todos, 'My notes');
     const repository = { findById: jest.fn().mockResolvedValue(unit), update: jest.fn() };
     const useCase = new ToggleTodoStatusUseCase(repository as never);
 

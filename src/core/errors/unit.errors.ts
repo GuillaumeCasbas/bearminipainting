@@ -1,22 +1,18 @@
 import { BaseError } from './base.error';
+import { NAME_ALREADY_IN_USE_MESSAGE } from './project.errors';
 
-export class UnitCodeNotUniqueError extends BaseError {
-  constructor(code: string) {
-    super(`Unit code '${code}' is not unique`);
+export class UnitNameNotUniqueError extends BaseError {
+  readonly unitName: string;
+
+  constructor(unitName: string) {
+    super(NAME_ALREADY_IN_USE_MESSAGE);
+    this.unitName = unitName;
   }
 }
 
 export class UnitNameEmptyError extends BaseError {
   constructor() {
     super('Unit name cannot be empty');
-  }
-}
-
-export class UnitCodeInvalidCharactersError extends BaseError {
-  constructor(code: string) {
-    super(
-      `Unit code '${code}' contains invalid characters. Only letters, numbers and hyphens are allowed.`,
-    );
   }
 }
 

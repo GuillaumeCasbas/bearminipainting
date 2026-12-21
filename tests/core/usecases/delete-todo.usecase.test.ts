@@ -17,7 +17,6 @@ describe("DeleteTodoUseCase", () => {
   const testUnit = new Unit(
     "unit-1",
     "Test Unit",
-    "TU-001",
     "project-1",
     [
       new Todo("todo-1", "First todo", "TODO", 10),
@@ -29,7 +28,7 @@ describe("DeleteTodoUseCase", () => {
   beforeEach(() => {
     mockRepository = {
       findById: jest.fn(),
-      findByProjectIdAndCode: jest.fn(),
+      findByProjectIdAndName: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
@@ -70,7 +69,6 @@ describe("DeleteTodoUseCase", () => {
 
       expect(result.id).toBe("unit-1");
       expect(result.name).toBe("Test Unit");
-      expect(result.code).toBe("TU-001");
       expect(result.projectId).toBe("project-1");
     });
   });
@@ -111,7 +109,6 @@ describe("DeleteTodoUseCase", () => {
       const singleTodoUnit = new Unit(
         "unit-2",
         "Single Todo Unit",
-        "ST-001",
         "project-1",
         [new Todo("todo-only", "Only todo", "TODO", 10)], ''
       );
@@ -128,7 +125,6 @@ describe("DeleteTodoUseCase", () => {
       const emptyUnit = new Unit(
         "unit-3",
         "Empty Unit",
-        "EU-001",
         "project-1",
         [], ''
       );

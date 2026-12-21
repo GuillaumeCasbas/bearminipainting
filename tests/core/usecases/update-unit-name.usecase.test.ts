@@ -7,7 +7,11 @@ import { UpdateUnitNameUseCase } from '../../../src/core/usecases/update-unit-na
 import { UnitRepository } from '../../../src/core/ports/unit.repository';
 import { Unit } from '../../../src/core/entities/Unit';
 import { Todo } from '../../../src/core/entities/Todo';
-import { UnitNotFoundError, UnitNameEmptyError } from '../../../src/core/errors';
+import {
+  UnitNotFoundError,
+  UnitNameEmptyError,
+  UnitNameNotUniqueError,
+} from '../../../src/core/errors';
 
 describe('UpdateUnitNameUseCase', () => {
   let mockRepository: jest.Mocked<UnitRepository>;
@@ -18,12 +22,12 @@ describe('UpdateUnitNameUseCase', () => {
     new Todo('todo-2', 'Primer', 'DONE', 20),
   ];
 
-  const testUnit = new Unit('unit-1', 'Original Name', 'ORIG-01', 'project-1', testTodos, '');
+  const testUnit = new Unit('unit-1', 'Original Name', 'project-1', testTodos, '');
 
   beforeEach(() => {
     mockRepository = {
       findById: jest.fn(),
-      findByProjectIdAndCode: jest.fn(),
+      findByProjectIdAndName: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
@@ -49,15 +53,6 @@ describe('UpdateUnitNameUseCase', () => {
       const result = await useCase.execute('unit-1', '  Trimmed Name  ');
 
       expect(result.name).toBe('Trimmed Name');
-    });
-
-    it('should preserve the unit code', async () => {
-      mockRepository.findById = jest.fn().mockResolvedValue(testUnit);
-      mockRepository.update = jest.fn().mockResolvedValue(undefined);
-
-      const result = await useCase.execute('unit-1', 'New Name');
-
-      expect(result.code).toBe('ORIG-01');
     });
 
     it('should preserve the unit projectId', async () => {
@@ -97,7 +92,6 @@ describe('UpdateUnitNameUseCase', () => {
       const persistedUnit = mockRepository.update.mock.calls[0][0] as Unit;
       expect(persistedUnit.id).toBe('unit-1');
       expect(persistedUnit.name).toBe('New Name');
-      expect(persistedUnit.code).toBe('ORIG-01');
     });
   });
 
@@ -141,6 +135,33 @@ describe('UpdateUnitNameUseCase', () => {
       mockRepository.update = jest.fn().mockRejectedValue(testError);
 
       await expect(useCase.execute('unit-1', 'New Name')).rejects.toThrow(testError);
+    });
+  });
+
+  describe('Unit name uniqueness (BEA-92)', () => {
+    it('rejects a name already used by another unit of the same project, without updating', async () => {
+      const otherUnit = new Unit('unit-2', 'Captain', 'project-1', [], '');
+      mockRepository.findById = jest.fn().mockResolvedValue(testUnit);
+      mockRepository.findByProjectIdAndName = jest.fn().mockResolvedValue(otherUnit);
+      mockRepository.update = jest.fn();
+
+      await expect(useCase.execute('unit-1', ' Captain ')).rejects.toThrow(UnitNameNotUniqueError);
+      await expect(useCase.execute('unit-1', 'Captain')).rejects.toThrow(
+        'This name is already in use',
+      );
+      expect(mockRepository.findByProjectIdAndName).toHaveBeenCalledWith('project-1', 'Captain');
+      expect(mockRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('allows keeping the same name for the unit itself', async () => {
+      mockRepository.findById = jest.fn().mockResolvedValue(testUnit);
+      mockRepository.findByProjectIdAndName = jest.fn().mockResolvedValue(testUnit);
+      mockRepository.update = jest.fn().mockResolvedValue(undefined);
+
+      const result = await useCase.execute('unit-1', 'Original Name');
+
+      expect(result.name).toBe('Original Name');
+      expect(mockRepository.update).toHaveBeenCalledTimes(1);
     });
   });
 });

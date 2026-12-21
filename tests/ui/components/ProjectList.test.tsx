@@ -17,7 +17,7 @@ jest.mock('../../../src/ui/stores/projectStore', () => ({
 // Helper to create a test project
 const createTestProject = (overrides = {}): Project => {
   return {
-    ...new Project('test-id-1', 'Test Project', 'TEST-001', []),
+    ...new Project('test-id-1', 'Test Project', []),
     getCompletionRate: () => 0,
     ...overrides,
   };
@@ -64,12 +64,10 @@ describe('ProjectList', () => {
     const project1 = createTestProject({
       id: 'proj-1',
       name: 'Space Marines',
-      code: 'SM',
     });
     const project2 = createTestProject({
       id: 'proj-2',
       name: 'Orks',
-      code: 'ORK',
     });
 
     mockUseProjectStore.mockReturnValue({
@@ -86,8 +84,6 @@ describe('ProjectList', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByText('Space Marines')).toBeInTheDocument();
     expect(screen.getByText('Orks')).toBeInTheDocument();
-    expect(screen.getByText('SM')).toBeInTheDocument();
-    expect(screen.getByText('ORK')).toBeInTheDocument();
     expect(getRenderedCards()).toHaveLength(2);
   });
 
@@ -95,7 +91,6 @@ describe('ProjectList', () => {
     const project = createTestProject({
       id: 'proj-1',
       name: 'Space Marines',
-      code: 'SM',
     });
 
     mockUseProjectStore.mockReturnValue({
@@ -131,7 +126,6 @@ describe('ProjectList', () => {
     const project = createTestProject({
       id: 'very-long-project-id-12345678',
       name: 'Test Project',
-      code: 'TEST',
     });
 
     mockUseProjectStore.mockReturnValue({
@@ -153,7 +147,6 @@ describe('ProjectList', () => {
     const project = createTestProject({
       id: 'proj-1',
       name: 'Test Project',
-      code: 'TEST',
       getCompletionRate: () => 50,
     });
 
@@ -173,9 +166,9 @@ describe('ProjectList', () => {
   });
 
   describe('Project list sorting (BEA-31)', () => {
-    const makeProject = (id: string, name: string, code: string, rate: number): Project =>
+    const makeProject = (id: string, name: string, rate: number): Project =>
       ({
-        ...new Project(id, name, code, []),
+        ...new Project(id, name, []),
         getCompletionRate: () => rate,
       }) as Project;
 
@@ -184,9 +177,9 @@ describe('ProjectList', () => {
 
     it('sorts projects by completion rate descending', () => {
       const projects = [
-        makeProject('id-3', 'Bravo', 'B', 30),
-        makeProject('id-1', 'Alpha', 'A', 90),
-        makeProject('id-2', 'Charlie', 'C', 50),
+        makeProject('id-3', 'Bravo', 30),
+        makeProject('id-1', 'Alpha', 90),
+        makeProject('id-2', 'Charlie', 50),
       ];
 
       mockUseProjectStore.mockReturnValue({ projects, isLoading: false });
@@ -201,9 +194,9 @@ describe('ProjectList', () => {
 
     it('sorts projects with equal completion rate alphabetically by name (ASC)', () => {
       const projects = [
-        makeProject('id-2', 'Orks', 'O', 50),
-        makeProject('id-1', 'Space Marines', 'SM', 50),
-        makeProject('id-3', 'Adeptus Custodes', 'AC', 50),
+        makeProject('id-2', 'Orks', 50),
+        makeProject('id-1', 'Space Marines', 50),
+        makeProject('id-3', 'Adeptus Custodes', 50),
       ];
 
       mockUseProjectStore.mockReturnValue({ projects, isLoading: false });
@@ -218,8 +211,8 @@ describe('ProjectList', () => {
 
     it('uses a deterministic tiebreak by id when completion rate and name are equal', () => {
       const projects = [
-        makeProject('id-z', 'Twin', 'T2', 50),
-        makeProject('id-a', 'Twin', 'T1', 50),
+        makeProject('id-z', 'Twin', 50),
+        makeProject('id-a', 'Twin', 50),
       ];
 
       mockUseProjectStore.mockReturnValue({ projects, isLoading: false });
@@ -229,14 +222,14 @@ describe('ProjectList', () => {
         </MemoryRouter>,
       );
 
-      const codes = screen.getAllByText(/T[12]/).map((element) => element.textContent ?? '');
-      expect(codes).toEqual(['T1', 'T2']);
+      const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+      expect(hrefs).toEqual(['/projects/id-a', '/projects/id-z']);
     });
 
     it('does not mutate the original projects array order in the store', () => {
       const projects = [
-        makeProject('id-3', 'Bravo', 'B', 30),
-        makeProject('id-1', 'Alpha', 'A', 90),
+        makeProject('id-3', 'Bravo', 30),
+        makeProject('id-1', 'Alpha', 90),
       ];
       const originalOrder = projects.map((p) => p.id);
 

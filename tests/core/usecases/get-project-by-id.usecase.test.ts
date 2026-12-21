@@ -14,7 +14,7 @@ describe("GetProjectByIdUseCase", () => {
       // Default implementation returns null, tests will override via closure
       return null;
     },
-    findByCode: async (_code: string): Promise<Project | null> => null,
+    findByName: async (_name: string): Promise<Project | null> => null,
     save: async (_project: Project): Promise<void> => {},
     findAll: async (): Promise<Project[]> => [],
     delete: async (_id: string): Promise<void> => {},
@@ -24,7 +24,7 @@ describe("GetProjectByIdUseCase", () => {
 
   it("should return a project if found by id", async () => {
     // Override mock behavior for this test
-    const mockProject = new Project("1", "Space Marines", "NMS", []);
+    const mockProject = new Project("1", "Space Marines", []);
     mockRepository.findById = async (id: string) => {
       lastFindByIdCall = id;
       return mockProject;
@@ -35,7 +35,6 @@ describe("GetProjectByIdUseCase", () => {
     expect(result).toBeInstanceOf(Project);
     expect(result?.id).toBe("1");
     expect(result?.name).toBe("Space Marines");
-    expect(result?.code).toBe("NMS");
     expect(lastFindByIdCall).toBe("1");
   });
 
@@ -53,8 +52,8 @@ describe("GetProjectByIdUseCase", () => {
   });
 
   it("should return a project with units", async () => {
-    const mockUnit = new Unit("unit-1", "Intercessor", "IA-01", "1", [], '');
-    const mockProject = new Project("1", "Space Marines", "NMS", [mockUnit]);
+    const mockUnit = new Unit("unit-1", "Intercessor", "1", [], '');
+    const mockProject = new Project("1", "Space Marines", [mockUnit]);
 
     mockRepository.findById = async (id: string) => {
       lastFindByIdCall = id;
@@ -66,6 +65,5 @@ describe("GetProjectByIdUseCase", () => {
     expect(result).toBeInstanceOf(Project);
     expect(result?.units).toHaveLength(1);
     expect(result?.units[0].name).toBe("Intercessor");
-    expect(result?.units[0].code).toBe("IA-01");
   });
 });

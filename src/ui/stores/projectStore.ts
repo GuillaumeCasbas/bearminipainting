@@ -3,15 +3,14 @@ import { Project } from '@/core/entities/Project';
 import { Unit } from '@/core/entities/Unit';
 import { Todo, TodoStatus } from '@/core/entities/Todo';
 import {
-  CodeNotUniqueError,
+  ProjectNameNotUniqueError,
   ProjectNameRequiredError,
   ProjectNotFoundError,
   UnitNotesTooLongError,
 } from '@/core/errors';
 import {
   UnitNameEmptyError,
-  UnitCodeInvalidCharactersError,
-  UnitCodeNotUniqueError,
+  UnitNameNotUniqueError,
   TodoLabelEmptyError,
   UnitNotFoundError,
   TodoNotFoundError,
@@ -67,11 +66,11 @@ interface ProjectStore {
   toasts: ToastNotification[];
 
   // Actions
-  addProject: (name: string, code: string) => Promise<void>;
+  addProject: (name: string) => Promise<void>;
   deleteProject: (projectId: string) => Promise<void>;
   deleteUnit: (unitId: string) => Promise<void>;
   reorderTodos: (unitId: string, orderedTodoIds: string[]) => Promise<void>;
-  addUnit: (projectId: string, name: string, code: string) => Promise<Project | null>;
+  addUnit: (projectId: string, name: string) => Promise<Project | null>;
   addTodo: (unitId: string, label: string) => Promise<void>;
   deleteTodo: (unitId: string, todoId: string) => Promise<void>;
   toggleTodoStatus: (unitId: string, todoId: string) => Promise<void>;
@@ -104,9 +103,9 @@ export const useProjectStore = create<ProjectStore>((set) => ({
   },
 
   // Create a new project
-  addProject: async (name: string, code: string) => {
+  addProject: async (name: string) => {
     try {
-      const newProject = await createProjectUseCase.execute(name, code);
+      const newProject = await createProjectUseCase.execute(name);
 
       // Reload the project list
       const projects = await getAllProjectsUseCase.execute();
@@ -121,8 +120,8 @@ export const useProjectStore = create<ProjectStore>((set) => ({
       // Handle ProjectNameRequiredError
       if (error instanceof ProjectNameRequiredError) {
         useProjectStore.getState().addToast('error', error.message);
-      } else if (error instanceof CodeNotUniqueError) {
-        useProjectStore.getState().addToast('error', `Code "${error.code}" is already in use.`);
+      } else if (error instanceof ProjectNameNotUniqueError) {
+        useProjectStore.getState().addToast('error', error.message);
       } else {
         useProjectStore.getState().addToast('error', 'Failed to create project');
       }
@@ -165,7 +164,6 @@ export const useProjectStore = create<ProjectStore>((set) => ({
           return new Project(
             project.id,
             project.name,
-            project.code,
             project.units.filter((u) => u.id !== unitId),
           );
         }
@@ -225,7 +223,6 @@ export const useProjectStore = create<ProjectStore>((set) => ({
       const optimisticUnit = new Unit(
         targetUnit.id,
         targetUnit.name,
-        targetUnit.code,
         targetUnit.projectId,
         reorderedTodos,
         targetUnit.notes,
@@ -235,7 +232,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
         if (p.id === targetProject!.id) {
           const updatedUnits = [...p.units];
           updatedUnits[targetUnitIndex] = optimisticUnit;
-          return new Project(p.id, p.name, p.code, updatedUnits);
+          return new Project(p.id, p.name, updatedUnits);
         }
         return p;
       });
@@ -252,7 +249,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
           if (unitIndex !== -1) {
             const updatedUnits = [...p.units];
             updatedUnits[unitIndex] = previousUnit!;
-            return new Project(p.id, p.name, p.code, updatedUnits);
+            return new Project(p.id, p.name, updatedUnits);
           }
           return p;
         });
@@ -267,18 +264,15 @@ export const useProjectStore = create<ProjectStore>((set) => ({
   },
 
   // Add a unit to a project and return the updated project
-  addUnit: async (projectId: string, name: string, code: string): Promise<Project | null> => {
+  addUnit: async (projectId: string, name: string): Promise<Project | null> => {
     try {
-      const newUnit = await createUnitUseCase.execute(name, code, projectId);
+      const newUnit = await createUnitUseCase.execute(name, projectId);
 
       // Build the updated project locally, no need to re-fetch it
       const projects = useProjectStore.getState().projects;
       const currentProject = projects.find((p) => p.id === projectId);
       const updatedProject = currentProject
-        ? new Project(currentProject.id, currentProject.name, currentProject.code, [
-            ...currentProject.units,
-            newUnit,
-          ])
+        ? new Project(currentProject.id, currentProject.name, [...currentProject.units, newUnit])
         : null;
 
       if (updatedProject) {
@@ -304,9 +298,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
       // Handle specific errors with user-friendly messages
       if (error instanceof UnitNameEmptyError) {
         useProjectStore.getState().addToast('error', error.message);
-      } else if (error instanceof UnitCodeInvalidCharactersError) {
-        useProjectStore.getState().addToast('error', error.message);
-      } else if (error instanceof UnitCodeNotUniqueError) {
+      } else if (error instanceof UnitNameNotUniqueError) {
         useProjectStore.getState().addToast('error', error.message);
       } else {
         useProjectStore.getState().addToast('error', 'Failed to create unit');
@@ -329,7 +321,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
           unit.id === updatedUnit.id ? updatedUnit : unit,
         );
         if (updatedUnits !== project.units) {
-          return new Project(project.id, project.name, project.code, updatedUnits);
+          return new Project(project.id, project.name, updatedUnits);
         }
         return project;
       });
@@ -364,7 +356,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
           unit.id === updatedUnit.id ? updatedUnit : unit,
         );
         if (updatedUnits !== project.units) {
-          return new Project(project.id, project.name, project.code, updatedUnits);
+          return new Project(project.id, project.name, updatedUnits);
         }
         return project;
       });
@@ -428,7 +420,6 @@ export const useProjectStore = create<ProjectStore>((set) => ({
       const updatedUnit = new Unit(
         targetUnit.id,
         targetUnit.name,
-        targetUnit.code,
         targetUnit.projectId,
         updatedTodos,
         targetUnit.notes,
@@ -439,7 +430,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
         if (targetProject && p.id === targetProject.id) {
           const updatedUnits = [...p.units];
           updatedUnits[targetUnitIndex] = updatedUnit;
-          return new Project(p.id, p.name, p.code, updatedUnits);
+          return new Project(p.id, p.name, updatedUnits);
         }
         return p;
       });
@@ -462,17 +453,10 @@ export const useProjectStore = create<ProjectStore>((set) => ({
               }
               return t;
             });
-            const revertedUnit = new Unit(
-              unit.id,
-              unit.name,
-              unit.code,
-              unit.projectId,
-              todos,
-              unit.notes,
-            );
+            const revertedUnit = new Unit(unit.id, unit.name, unit.projectId, todos, unit.notes);
             const updatedUnits = [...p.units];
             updatedUnits[unitIndex] = revertedUnit;
-            return new Project(p.id, p.name, p.code, updatedUnits);
+            return new Project(p.id, p.name, updatedUnits);
           }
         }
         return p;
@@ -519,7 +503,6 @@ export const useProjectStore = create<ProjectStore>((set) => ({
       const optimisticUnit = new Unit(
         targetUnit.id,
         newName.trim(),
-        targetUnit.code,
         targetUnit.projectId,
         targetUnit.todos,
         targetUnit.notes,
@@ -529,7 +512,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
         if (p.id === targetProject!.id) {
           const updatedUnits = [...p.units];
           updatedUnits[targetUnitIndex] = optimisticUnit;
-          return new Project(p.id, p.name, p.code, updatedUnits);
+          return new Project(p.id, p.name, updatedUnits);
         }
         return p;
       });
@@ -551,7 +534,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
           if (unitIndex !== -1) {
             const updatedUnits = [...p.units];
             updatedUnits[unitIndex] = previousUnit!;
-            return new Project(p.id, p.name, p.code, updatedUnits);
+            return new Project(p.id, p.name, updatedUnits);
           }
           return p;
         });
@@ -596,7 +579,6 @@ export const useProjectStore = create<ProjectStore>((set) => ({
       const optimisticUnit = new Unit(
         targetUnit.id,
         targetUnit.name,
-        targetUnit.code,
         targetUnit.projectId,
         targetUnit.todos,
         newNotes.trim(),
@@ -605,7 +587,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
         if (p.id === targetProject!.id) {
           const updatedUnits = [...p.units];
           updatedUnits[targetUnitIndex] = optimisticUnit;
-          return new Project(p.id, p.name, p.code, updatedUnits);
+          return new Project(p.id, p.name, updatedUnits);
         }
         return p;
       });
@@ -621,7 +603,7 @@ export const useProjectStore = create<ProjectStore>((set) => ({
           if (unitIndex !== -1) {
             const updatedUnits = [...p.units];
             updatedUnits[unitIndex] = previousUnit!;
-            return new Project(p.id, p.name, p.code, updatedUnits);
+            return new Project(p.id, p.name, updatedUnits);
           }
           return p;
         });
@@ -652,7 +634,6 @@ export const useProjectStore = create<ProjectStore>((set) => ({
       const optimisticProject = new Project(
         currentProject.id,
         newName.trim(),
-        currentProject.code,
         currentProject.units,
       );
       const optimisticProjects = projects.map((p) => (p.id === projectId ? optimisticProject : p));

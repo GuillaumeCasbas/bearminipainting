@@ -6,7 +6,7 @@ import { getCompletionRateTextColor } from '@/ui/utils/completionColors';
 
 interface UnitCardProps {
   unit: Unit;
-  /** Second line under the name, e.g. the project name or the full unit code */
+  /** Second line under the name, e.g. the project name or the steps left */
   subtitle?: string;
   /** List the labels of the steps left as chips */
   showRemainingSteps?: boolean;

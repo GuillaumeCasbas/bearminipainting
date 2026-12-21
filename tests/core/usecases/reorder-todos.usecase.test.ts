@@ -16,7 +16,6 @@ describe('ReorderTodosUseCase', () => {
   const testUnit = new Unit(
     'unit-1',
     'Test Unit',
-    'TU-001',
     'project-1',
     [
       new Todo('todo-1', 'First todo', 'TODO', 10),
@@ -28,7 +27,7 @@ describe('ReorderTodosUseCase', () => {
   beforeEach(() => {
     mockRepository = {
       findById: jest.fn(),
-      findByProjectIdAndCode: jest.fn(),
+      findByProjectIdAndName: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
@@ -107,7 +106,6 @@ describe('ReorderTodosUseCase', () => {
       const singleTodoUnit = new Unit(
         'unit-2',
         'Single Unit',
-        'SU-001',
         'project-1',
         [new Todo('todo-only', 'Only todo', 'TODO', 10)], ''
       );

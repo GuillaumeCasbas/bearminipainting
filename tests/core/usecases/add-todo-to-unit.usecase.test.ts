@@ -15,7 +15,6 @@ describe("AddTodoToUnitUseCase", () => {
     return new Unit(
       UNIT_ID,
       "Test Unit",
-      "TU-01",
       PROJECT_ID,
       todos, ''
     );
@@ -24,7 +23,7 @@ describe("AddTodoToUnitUseCase", () => {
   beforeEach(() => {
     mockRepository = {
       findById: async (): Promise<Unit | null> => null,
-      findByProjectIdAndCode: async (): Promise<Unit | null> => null,
+      findByProjectIdAndName: async (): Promise<Unit | null> => null,
       create: async (): Promise<void> => {},
       update: async (): Promise<void> => {},
       delete: async (): Promise<void> => {},

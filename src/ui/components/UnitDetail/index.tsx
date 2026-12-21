@@ -115,7 +115,7 @@ export function UnitDetail() {
         // Load unit
         const unitData = await getUnitByIdUseCase.execute(unitId);
 
-        // Load parent project for full code and name display
+        // Load parent project for the breadcrumb and name display
         const projectData = await getProjectByIdUseCase.execute(unitData.projectId);
 
         if (!projectData) {
@@ -246,10 +246,7 @@ export function UnitDetail() {
       />
 
       {/* Unit header */}
-      <div className="mb-5 flex flex-col items-start gap-2">
-        <span className="rounded-full border border-line bg-surface px-2.5 py-1 text-sm font-semibold tracking-wide text-muted">
-          {project.code}-{unit.code}
-        </span>
+      <div className="mb-5">
         <div className="w-full">
           <EditableName
             ref={editableNameRef}

@@ -18,19 +18,16 @@ describe("DeleteProjectUseCase", () => {
   const testProject = new Project(
     "project-1",
     "Space Marines",
-    "NMS",
     [
       new Unit(
         "unit-1",
         "Intercessor",
-        "IA-01",
         "project-1",
         [new Todo("todo-1", "Assembly", "TODO", 10)], ''
       ),
       new Unit(
         "unit-2",
         "Tactical Marine",
-        "TM-01",
         "project-1",
         [new Todo("todo-2", "Primer", "DONE", 20)], ''
       ),
@@ -41,7 +38,7 @@ describe("DeleteProjectUseCase", () => {
     mockRepository = {
       save: jest.fn(),
       findById: jest.fn(),
-      findByCode: jest.fn(),
+      findByName: jest.fn(),
       findAll: jest.fn(),
       delete: jest.fn(),
     };

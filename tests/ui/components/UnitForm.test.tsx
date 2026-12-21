@@ -12,28 +12,27 @@ describe('UnitForm', () => {
     mockOnSubmit.mockResolvedValue(undefined);
   });
 
-  const fillAndSubmit = (name: string, code: string) => {
-    const [nameInput, codeInput] = screen.getAllByRole('textbox');
-    fireEvent.change(nameInput, { target: { value: name } });
-    fireEvent.change(codeInput, { target: { value: code } });
+  const fillAndSubmit = (name: string) => {
+    fireEvent.change(screen.getByLabelText(/Name/), { target: { value: name } });
     // fireEvent.submit bypasses the browser's native required-field validation,
     // letting the component's own validation logic run for empty values too.
     const form = document.getElementsByTagName('form')[0];
     fireEvent.submit(form);
   };
 
-  it('renders name and code fields inside the modal', () => {
+  it('renders only a name field inside the modal (BEA-92)', () => {
     render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('Add Unit')).toBeInTheDocument();
-    expect(screen.getAllByRole('textbox')).toHaveLength(2);
+    expect(screen.getAllByRole('textbox')).toHaveLength(1);
+    expect(screen.queryByText(/code/i)).not.toBeInTheDocument();
   });
 
-  it('calls onSubmit and closes the modal when the code format is valid', async () => {
+  it('calls onSubmit with the name and closes the modal', async () => {
     render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
-    fillAndSubmit('Intercessors', 'INT-01');
+    fillAndSubmit('Intercessors');
     await waitFor(() => {
-      expect(mockOnSubmit).toHaveBeenCalledWith('Intercessors', 'INT-01');
+      expect(mockOnSubmit).toHaveBeenCalledWith('Intercessors');
     });
     await waitFor(() => {
       expect(mockOnClose).toHaveBeenCalledTimes(1);
@@ -41,74 +40,38 @@ describe('UnitForm', () => {
   });
 
   it('shows the backend error and keeps the modal open when onSubmit rejects', async () => {
-    mockOnSubmit.mockRejectedValueOnce(new Error('Unit code is not unique'));
+    mockOnSubmit.mockRejectedValueOnce(new Error('This name is already in use'));
     render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
-    fillAndSubmit('Intercessors', 'INT-01');
+    fillAndSubmit('Intercessors');
     await waitFor(() => {
-      expect(screen.getByText('Unit code is not unique')).toBeInTheDocument();
+      expect(screen.getByText('This name is already in use')).toBeInTheDocument();
     });
     expect(mockOnClose).not.toHaveBeenCalled();
   });
 
-  it.each(['unit@code', 'unit code', 'unit_code', 'INT 01', 'unit.code'])(
-    'shows an error and does not submit when the code contains invalid characters (%s)',
-    (code) => {
-      render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
-      fillAndSubmit('Intercessors', code);
-      expect(
-        screen.getByText(
-          'Unit code contains invalid characters. Only letters, numbers and hyphens are allowed.',
-        ),
-      ).toBeInTheDocument();
-      expect(mockOnSubmit).not.toHaveBeenCalled();
-    },
-  );
-
-  it('still shows an error when the name is empty', () => {
+  it('shows an error when the name is empty', () => {
     render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
-    fillAndSubmit('', 'INT-01');
+    fillAndSubmit('');
     expect(screen.getByText('Unit name cannot be empty')).toBeInTheDocument();
     expect(mockOnSubmit).not.toHaveBeenCalled();
   });
 
-  it('still shows an error when the code is empty', () => {
+  it('clears the error when the user fixes the name and submits again', () => {
     render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
-    fillAndSubmit('Intercessors', '');
-    expect(screen.getByText('Unit code cannot be empty')).toBeInTheDocument();
-    expect(mockOnSubmit).not.toHaveBeenCalled();
-  });
-
-  it('accepts codes with only letters, numbers and hyphens', () => {
-    render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
-    fillAndSubmit('Intercessors', 'int-01');
-    expect(
-      screen.queryByText(/invalid characters/i),
-    ).not.toBeInTheDocument();
-  });
-
-  it('clears the error when the user fixes the code and submits again', () => {
-    render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
-    fillAndSubmit('Intercessors', 'unit@code');
-    expect(screen.getByText(/invalid characters/i)).toBeInTheDocument();
-    fillAndSubmit('Intercessors', 'INT-01');
-    expect(screen.queryByText(/invalid characters/i)).not.toBeInTheDocument();
-    expect(mockOnSubmit).toHaveBeenCalledWith('Intercessors', 'INT-01');
+    fillAndSubmit('   ');
+    expect(screen.getByText('Unit name cannot be empty')).toBeInTheDocument();
+    fillAndSubmit('Intercessors');
+    expect(screen.queryByText('Unit name cannot be empty')).not.toBeInTheDocument();
+    expect(mockOnSubmit).toHaveBeenCalledWith('Intercessors');
   });
 
   it('keeps focus on the input while typing multiple characters (BEA-57)', async () => {
     const user = userEvent.setup();
     render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
-    const [nameInput] = screen.getAllByRole('textbox');
+    const nameInput = screen.getByRole('textbox');
     nameInput.focus();
     await user.type(nameInput, 'Intercessors');
     expect(nameInput).toHaveValue('Intercessors');
     expect(nameInput).toHaveFocus();
-  });
-
-  it('shows the hint about allowed characters', () => {
-    render(<UnitForm onClose={mockOnClose} onSubmit={mockOnSubmit} />);
-    expect(
-      screen.getByText('Only letters, numbers, and hyphens allowed'),
-    ).toBeInTheDocument();
   });
 });

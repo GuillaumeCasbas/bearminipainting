@@ -34,14 +34,7 @@ export class ReorderTodosUseCase {
       (todo, index) => new Todo(todo.id, todo.label, todo.status, index * 10),
     );
 
-    const updatedUnit = new Unit(
-      unit.id,
-      unit.name,
-      unit.code,
-      unit.projectId,
-      updatedTodos,
-      unit.notes,
-    );
+    const updatedUnit = new Unit(unit.id, unit.name, unit.projectId, updatedTodos, unit.notes);
 
     await this.unitRepository.update(updatedUnit);
     return updatedUnit;

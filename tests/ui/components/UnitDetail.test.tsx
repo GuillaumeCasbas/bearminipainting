@@ -45,7 +45,6 @@ const makeUnit = (overrides: Partial<Unit> = {}): Unit =>
   new Unit(
     overrides.id ?? 'unit-1',
     overrides.name ?? 'Intercessor Squad',
-    overrides.code ?? 'INT-01',
     overrides.projectId ?? 'project-1',
     overrides.todos ?? [
       makeTodo('todo-1', 'Assembly', 'TODO', 10),
@@ -59,7 +58,6 @@ const makeProject = (overrides: Partial<Project> = {}): Project =>
   new Project(
     overrides.id ?? 'project-1',
     overrides.name ?? 'Space Marines',
-    overrides.code ?? 'SM',
     overrides.units ?? [makeUnit()],
   );
 

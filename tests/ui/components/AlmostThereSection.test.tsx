@@ -17,7 +17,7 @@ const makeUnit = (id: string, name: string, doneTodos: number, totalTodos: numbe
         (index + 1) * 10,
       ),
   );
-  return new Unit(id, name, `UNIT-${id}`, 'project-1', todos, '');
+  return new Unit(id, name, 'project-1', todos, '');
 };
 
 const mockUseProjectStore = jest.fn();
@@ -66,7 +66,7 @@ describe('AlmostThereSection', () => {
   it('displays eligible units with their name and completion rate', async () => {
     const unit = makeUnit('u1', 'Intercessors', 3, 4);
     mockUseProjectStore.mockReturnValue({
-      projects: [{ id: 'p1', name: 'Project', code: 'P', units: [unit] }],
+      projects: [{ id: 'p1', name: 'Project', units: [unit] }],
     });
     renderSection();
 
@@ -85,7 +85,7 @@ describe('AlmostThereSection', () => {
       makeUnit('u4', 'Eighty-five', 17, 20),
     ];
     mockUseProjectStore.mockReturnValue({
-      projects: [{ id: 'p1', name: 'Project', code: 'P', units }],
+      projects: [{ id: 'p1', name: 'Project', units }],
     });
     renderSection();
 
@@ -102,7 +102,7 @@ describe('AlmostThereSection', () => {
   it('never displays units at 100% or below 75%', async () => {
     const units = [makeUnit('u1', 'Finished', 4, 4), makeUnit('u2', 'Barely started', 1, 4)];
     mockUseProjectStore.mockReturnValue({
-      projects: [{ id: 'p1', name: 'Project', code: 'P', units }],
+      projects: [{ id: 'p1', name: 'Project', units }],
     });
     renderSection();
 
@@ -116,7 +116,7 @@ describe('AlmostThereSection', () => {
   it('navigates to the unit detail page when a unit is clicked', async () => {
     const unit = makeUnit('u1', 'Intercessors', 3, 4);
     mockUseProjectStore.mockReturnValue({
-      projects: [{ id: 'p1', name: 'Project', code: 'P', units: [unit] }],
+      projects: [{ id: 'p1', name: 'Project', units: [unit] }],
     });
     const { getCurrentPath } = renderSection();
 
@@ -142,9 +142,9 @@ describe('AlmostThereSection', () => {
       new Todo('t7', 'Highlight', 'DONE', 70),
       new Todo('t8', 'Detail', 'DONE', 80),
     ];
-    const unit = new Unit('u1', 'Intercessors', 'UNIT-u1', 'project-1', todos, '');
+    const unit = new Unit('u1', 'Intercessors', 'project-1', todos, '');
     mockUseProjectStore.mockReturnValue({
-      projects: [{ id: 'p1', name: 'Project', code: 'P', units: [unit] }],
+      projects: [{ id: 'p1', name: 'Project', units: [unit] }],
     });
     renderSection();
 
@@ -159,7 +159,7 @@ describe('AlmostThereSection', () => {
 
   it('displays the empty state message when no unit is eligible', async () => {
     mockUseProjectStore.mockReturnValue({
-      projects: [{ id: 'p1', name: 'Project', code: 'P', units: [] }],
+      projects: [{ id: 'p1', name: 'Project', units: [] }],
     });
     renderSection();
 

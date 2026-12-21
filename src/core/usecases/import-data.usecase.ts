@@ -16,26 +16,28 @@ export class ImportDataUseCase {
 
   private validateDomainInvariants(projects: Project[]): void {
     const projectIds = new Set<string>();
-    const projectCodes = new Set<string>();
+    const projectNames = new Set<string>();
 
     for (const project of projects) {
-      if (projectCodes.has(project.code)) {
-        throw new InvalidBackupError(`Duplicate project code: "${project.code}"`);
+      const projectName = project.name.trim();
+      if (projectNames.has(projectName)) {
+        throw new InvalidBackupError(`Duplicate project name: "${projectName}"`);
       }
       if (projectIds.has(project.id)) {
         throw new InvalidBackupError(`Duplicate project id: "${project.id}"`);
       }
-      projectCodes.add(project.code);
+      projectNames.add(projectName);
       projectIds.add(project.id);
 
-      const unitCodes = new Set<string>();
+      const unitNames = new Set<string>();
       for (const unit of project.units) {
-        if (unitCodes.has(unit.code)) {
+        const unitName = unit.name.trim();
+        if (unitNames.has(unitName)) {
           throw new InvalidBackupError(
-            `Duplicate unit code: "${unit.code}" in project "${project.name}"`,
+            `Duplicate unit name: "${unitName}" in project "${projectName}"`,
           );
         }
-        unitCodes.add(unit.code);
+        unitNames.add(unitName);
       }
     }
 
@@ -76,20 +78,12 @@ export class ImportDataUseCase {
     if (!this.isNonEmptyString(candidate.name)) {
       throw new InvalidBackupError(`project ${candidate.id} is missing a valid name`);
     }
-    if (!this.isNonEmptyString(candidate.code)) {
-      throw new InvalidBackupError(`project ${candidate.id} is missing a valid code`);
-    }
     if (!Array.isArray(candidate.units)) {
       throw new InvalidBackupError(`project ${candidate.id} is missing a units array`);
     }
 
     const units = candidate.units.map((unit) => this.validateUnit(unit, candidate.id as string));
-    return new Project(
-      candidate.id as string,
-      candidate.name as string,
-      candidate.code as string,
-      units,
-    );
+    return new Project(candidate.id as string, candidate.name as string, units);
   }
 
   private validateUnit(item: unknown, projectId: string): Unit {
@@ -102,9 +96,6 @@ export class ImportDataUseCase {
     }
     if (!this.isNonEmptyString(candidate.name)) {
       throw new InvalidBackupError(`unit ${candidate.id} is missing a valid name`);
-    }
-    if (!this.isNonEmptyString(candidate.code)) {
-      throw new InvalidBackupError(`unit ${candidate.id} is missing a valid code`);
     }
     if (!this.isNonEmptyString(candidate.projectId)) {
       throw new InvalidBackupError(`unit ${candidate.id} is missing a valid projectId`);
@@ -126,7 +117,6 @@ export class ImportDataUseCase {
     return new Unit(
       candidate.id as string,
       candidate.name as string,
-      candidate.code as string,
       candidate.projectId as string,
       todos,
       notes,

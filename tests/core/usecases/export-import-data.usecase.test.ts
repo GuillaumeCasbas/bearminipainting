@@ -12,12 +12,10 @@ describe('ExportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
           {
             id: 'unit-1',
             name: 'Intercessor',
-            code: 'IA-01',
             projectId: 'project-1',
             todos: [
               { id: 'todo-1', label: 'Assembly', status: 'TODO', order: 10 },
@@ -62,12 +60,10 @@ describe('ImportDataUseCase (BEA-46)', () => {
     {
       id: 'project-1',
       name: 'Space Marines',
-      code: 'SM',
       units: [
         {
           id: 'unit-1',
           name: 'Intercessor',
-          code: 'IA-01',
           projectId: 'project-1',
           todos: [{ id: 'todo-1', label: 'Assembly', status: 'TODO', order: 10 }],
         },
@@ -77,7 +73,7 @@ describe('ImportDataUseCase (BEA-46)', () => {
 
   it('replaces all current data with the file data on a valid backup', async () => {
     const repository = buildRepository(
-      JSON.stringify([{ id: 'old-project', name: 'Old', code: 'OLD', units: [] }]),
+      JSON.stringify([{ id: 'old-project', name: 'Old', units: [] }]),
     );
     const useCase = new ImportDataUseCase(repository);
 
@@ -85,8 +81,8 @@ describe('ImportDataUseCase (BEA-46)', () => {
 
     expect(repository.replaceAll).toHaveBeenCalledTimes(1);
     expect(repository.replaceAll).toHaveBeenCalledWith([
-      new Project('project-1', 'Space Marines', 'SM', [
-        new Unit('unit-1', 'Intercessor', 'IA-01', 'project-1', [
+      new Project('project-1', 'Space Marines', [
+        new Unit('unit-1', 'Intercessor', 'project-1', [
           new Todo('todo-1', 'Assembly', 'TODO', 10),
         ], ''),
       ]),
@@ -95,7 +91,7 @@ describe('ImportDataUseCase (BEA-46)', () => {
 
   it('rejects a malformed JSON file and does not touch existing data', async () => {
     const repository = buildRepository(
-      JSON.stringify([{ id: 'old-project', name: 'Old', code: 'OLD', units: [] }]),
+      JSON.stringify([{ id: 'old-project', name: 'Old', units: [] }]),
     );
     const useCase = new ImportDataUseCase(repository);
 
@@ -115,7 +111,7 @@ describe('ImportDataUseCase (BEA-46)', () => {
     const repository = buildRepository();
     const useCase = new ImportDataUseCase(repository);
 
-    const invalid = JSON.stringify([{ id: 'project-1', name: 'Missing code and units' }]);
+    const invalid = JSON.stringify([{ id: 'project-1', name: 'Missing units' }]);
     await expect(useCase.execute(invalid)).rejects.toThrow(InvalidBackupError);
     expect(repository.replaceAll).not.toHaveBeenCalled();
   });
@@ -128,12 +124,10 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
           {
             id: 'unit-1',
             name: 'Intercessor',
-            code: 'IA-01',
             projectId: 'project-1',
             todos: [{ id: 'todo-1', label: 'Assembly', status: 'INVALID', order: 10 }],
           },
@@ -146,7 +140,7 @@ describe('ImportDataUseCase (BEA-46)', () => {
 
   it('accepts a backup with an empty projects array', async () => {
     const repository = buildRepository(
-      JSON.stringify([{ id: 'old-project', name: 'Old', code: 'OLD', units: [] }]),
+      JSON.stringify([{ id: 'old-project', name: 'Old', units: [] }]),
     );
     const useCase = new ImportDataUseCase(repository);
 
@@ -159,7 +153,7 @@ describe('ImportDataUseCase (BEA-46)', () => {
     const repository = buildRepository();
     const useCase = new ImportDataUseCase(repository);
 
-    const invalid = JSON.stringify([{ name: 'No id', code: 'SM', units: [] }]);
+    const invalid = JSON.stringify([{ name: 'No id', units: [] }]);
     await expect(useCase.execute(invalid)).rejects.toThrow(InvalidBackupError);
     expect(repository.replaceAll).not.toHaveBeenCalled();
   });
@@ -169,7 +163,7 @@ describe('ImportDataUseCase (BEA-46)', () => {
     const useCase = new ImportDataUseCase(repository);
 
     const invalid = JSON.stringify([
-      { id: 'project-1', name: 'Space Marines', code: 'SM', units: ['not-an-object'] },
+      { id: 'project-1', name: 'Space Marines', units: ['not-an-object'] },
     ]);
     await expect(useCase.execute(invalid)).rejects.toThrow(InvalidBackupError);
     expect(repository.replaceAll).not.toHaveBeenCalled();
@@ -183,9 +177,8 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
-          { id: 'unit-1', name: 'Intercessor', code: 'IA-01', projectId: 'project-1', todos: [42] },
+          { id: 'unit-1', name: 'Intercessor', projectId: 'project-1', todos: [42] },
         ],
       },
     ]);
@@ -211,8 +204,7 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
-        units: [{ id: 'unit-1', code: 'IA-01', projectId: 'project-1', todos: [] }],
+        units: [{ id: 'unit-1', projectId: 'project-1', todos: [] }],
       },
     ]);
     await expect(useCase.execute(invalid)).rejects.toThrow(InvalidBackupError);
@@ -227,12 +219,10 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
           {
             id: 'unit-1',
             name: 'Intercessor',
-            code: 'IA-01',
             projectId: 'project-1',
             todos: [{ id: 'todo-1', status: 'TODO', order: 10 }],
           },
@@ -245,22 +235,22 @@ describe('ImportDataUseCase (BEA-46)', () => {
 
   // === DOMAIN INVARIANTS (BEA-50) ===
 
-  it('rejects a backup with two projects sharing the same code', async () => {
+  it('rejects a backup with two projects sharing the same name (BEA-92)', async () => {
     const repository = buildRepository();
     const useCase = new ImportDataUseCase(repository);
 
     const invalid = JSON.stringify([
-      { id: 'project-1', name: 'Space Marines', code: 'SM', units: [] },
-      { id: 'project-2', name: 'Salvage Marines', code: 'SM', units: [] },
+      { id: 'project-1', name: 'Space Marines', units: [] },
+      { id: 'project-2', name: 'Space Marines ', units: [] },
     ]);
 
     await expect(useCase.execute(invalid)).rejects.toThrow(
-      new InvalidBackupError('Duplicate project code: "SM"'),
+      new InvalidBackupError('Duplicate project name: "Space Marines"'),
     );
     expect(repository.replaceAll).not.toHaveBeenCalled();
   });
 
-  it('rejects a backup with two units sharing the same code within the same project', async () => {
+  it('rejects a backup with two units sharing the same name within the same project (BEA-92)', async () => {
     const repository = buildRepository();
     const useCase = new ImportDataUseCase(repository);
 
@@ -268,33 +258,20 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
-          {
-            id: 'unit-1',
-            name: 'Intercessor',
-            code: 'IA-01',
-            projectId: 'project-1',
-            todos: [],
-          },
-          {
-            id: 'unit-2',
-            name: 'Captain',
-            code: 'IA-01',
-            projectId: 'project-1',
-            todos: [],
-          },
+          { id: 'unit-1', name: 'Intercessor', projectId: 'project-1', todos: [] },
+          { id: 'unit-2', name: 'Intercessor', projectId: 'project-1', todos: [] },
         ],
       },
     ]);
 
     await expect(useCase.execute(invalid)).rejects.toThrow(
-      new InvalidBackupError('Duplicate unit code: "IA-01" in project "Space Marines"'),
+      new InvalidBackupError('Duplicate unit name: "Intercessor" in project "Space Marines"'),
     );
     expect(repository.replaceAll).not.toHaveBeenCalled();
   });
 
-  it('accepts two units sharing the same code across different projects', async () => {
+  it('accepts two units sharing the same name across different projects', async () => {
     const repository = buildRepository();
     const useCase = new ImportDataUseCase(repository);
 
@@ -302,6 +279,34 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
+        units: [{ id: 'unit-1', name: 'Captain', projectId: 'project-1', todos: [] }],
+      },
+      {
+        id: 'project-2',
+        name: 'Necrons',
+        units: [{ id: 'unit-2', name: 'Captain', projectId: 'project-2', todos: [] }],
+      },
+    ]);
+
+    await useCase.execute(valid);
+
+    expect(repository.replaceAll).toHaveBeenCalledTimes(1);
+    expect(repository.replaceAll).toHaveBeenCalledWith([
+      new Project('project-1', 'Space Marines', [
+        new Unit('unit-1', 'Captain', 'project-1', [], ''),
+      ]),
+      new Project('project-2', 'Necrons', [new Unit('unit-2', 'Captain', 'project-2', [], '')]),
+    ]);
+  });
+
+  it('imports an old backup that still contains codes, ignoring them (BEA-92)', async () => {
+    const repository = buildRepository();
+    const useCase = new ImportDataUseCase(repository);
+
+    const legacy = JSON.stringify([
+      {
+        id: 'project-1',
+        name: 'Space Marines',
         code: 'SM',
         units: [
           {
@@ -310,36 +315,22 @@ describe('ImportDataUseCase (BEA-46)', () => {
             code: 'IA-01',
             projectId: 'project-1',
             todos: [],
-          },
-        ],
-      },
-      {
-        id: 'project-2',
-        name: 'Necrons',
-        code: 'NEC',
-        units: [
-          {
-            id: 'unit-2',
-            name: 'Warrior',
-            code: 'IA-01',
-            projectId: 'project-2',
-            todos: [],
+            notes: '',
           },
         ],
       },
     ]);
 
-    await useCase.execute(valid);
+    await useCase.execute(legacy);
 
-    expect(repository.replaceAll).toHaveBeenCalledTimes(1);
     expect(repository.replaceAll).toHaveBeenCalledWith([
-      new Project('project-1', 'Space Marines', 'SM', [
-        new Unit('unit-1', 'Intercessor', 'IA-01', 'project-1', [], ''),
-      ]),
-      new Project('project-2', 'Necrons', 'NEC', [
-        new Unit('unit-2', 'Warrior', 'IA-01', 'project-2', [], ''),
+      new Project('project-1', 'Space Marines', [
+        new Unit('unit-1', 'Intercessor', 'project-1', [], ''),
       ]),
     ]);
+    const [imported] = (repository.replaceAll as jest.Mock).mock.calls[0][0];
+    expect(imported).not.toHaveProperty('code');
+    expect(imported.units[0]).not.toHaveProperty('code');
   });
 
   it('rejects a backup containing a unit whose projectId references a non-existent project', async () => {
@@ -350,12 +341,10 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
           {
             id: 'unit-1',
             name: 'Intercessor',
-            code: 'IA-01',
             projectId: 'unknown-project',
             todos: [],
           },
@@ -372,12 +361,12 @@ describe('ImportDataUseCase (BEA-46)', () => {
   });
 
   // === DOMAIN INVARIANTS (BEA-59) ===
-  it('rejects a backup with two projects sharing the same id but different codes', async () => {
+  it('rejects a backup with two projects sharing the same id', async () => {
     const repository = buildRepository();
     const useCase = new ImportDataUseCase(repository);
     const invalid = JSON.stringify([
-      { id: 'project-1', name: 'Space Marines', code: 'SM', units: [] },
-      { id: 'project-1', name: 'Salvage Marines', code: 'SA', units: [] },
+      { id: 'project-1', name: 'Space Marines', units: [] },
+      { id: 'project-1', name: 'Salvage Marines', units: [] },
     ]);
 
     await expect(useCase.execute(invalid)).rejects.toThrow(
@@ -393,9 +382,8 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
-          { id: 'unit-1', name: 'Intercessor', code: 'IA-01', projectId: 'project-1', todos: [] },
+          { id: 'unit-1', name: 'Intercessor', projectId: 'project-1', todos: [] },
         ],
       },
     ]);
@@ -411,12 +399,11 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
-          { id: 'unit-1', name: 'Intercessor', code: 'IA-01', projectId: 'project-2', todos: [] },
+          { id: 'unit-1', name: 'Intercessor', projectId: 'project-2', todos: [] },
         ],
       },
-      { id: 'project-2', name: 'Salvage Marines', code: 'SA', units: [] },
+      { id: 'project-2', name: 'Salvage Marines', units: [] },
     ]);
 
     await expect(useCase.execute(invalid)).rejects.toThrow(
@@ -435,9 +422,8 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
-          { id: 'unit-1', name: 'Intercessor', code: 'IA-01', projectId: 'project-1', todos: [], notes: 'Try blue armor' },
+          { id: 'unit-1', name: 'Intercessor', projectId: 'project-1', todos: [], notes: 'Try blue armor' },
         ],
       },
     ]);
@@ -456,9 +442,8 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
-          { id: 'unit-1', name: 'Intercessor', code: 'IA-01', projectId: 'project-1', todos: [], notes: 'a'.repeat(1501) },
+          { id: 'unit-1', name: 'Intercessor', projectId: 'project-1', todos: [], notes: 'a'.repeat(1501) },
         ],
       },
     ]);
@@ -474,9 +459,8 @@ describe('ImportDataUseCase (BEA-46)', () => {
       {
         id: 'project-1',
         name: 'Space Marines',
-        code: 'SM',
         units: [
-          { id: 'unit-1', name: 'Intercessor', code: 'IA-01', projectId: 'project-1', todos: [] },
+          { id: 'unit-1', name: 'Intercessor', projectId: 'project-1', todos: [] },
         ],
       },
     ]);
@@ -486,7 +470,7 @@ describe('ImportDataUseCase (BEA-46)', () => {
 
   it('still imports a valid app export after domain invariant validation (regression guard)', async () => {
     const repository = buildRepository(
-      JSON.stringify([{ id: 'old-project', name: 'Old', code: 'OLD', units: [] }]),
+      JSON.stringify([{ id: 'old-project', name: 'Old', units: [] }]),
     );
     const useCase = new ImportDataUseCase(repository);
 
