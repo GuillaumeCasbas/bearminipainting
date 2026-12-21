@@ -25,14 +25,14 @@ describe("DeleteProjectUseCase", () => {
         "Intercessor",
         "IA-01",
         "project-1",
-        [new Todo("todo-1", "Assembly", "TODO", 10)]
+        [new Todo("todo-1", "Assembly", "TODO", 10)], ''
       ),
       new Unit(
         "unit-2",
         "Tactical Marine",
         "TM-01",
         "project-1",
-        [new Todo("todo-2", "Primer", "DONE", 20)]
+        [new Todo("todo-2", "Primer", "DONE", 20)], ''
       ),
     ]
   );

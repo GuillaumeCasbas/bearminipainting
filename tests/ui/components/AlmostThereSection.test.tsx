@@ -17,7 +17,7 @@ const makeUnit = (id: string, name: string, doneTodos: number, totalTodos: numbe
         (index + 1) * 10,
       ),
   );
-  return new Unit(id, name, `UNIT-${id}`, 'project-1', todos);
+  return new Unit(id, name, `UNIT-${id}`, 'project-1', todos, '');
 };
 
 const mockUseProjectStore = jest.fn();
@@ -142,7 +142,7 @@ describe('AlmostThereSection', () => {
       new Todo('t7', 'Highlight', 'DONE', 70),
       new Todo('t8', 'Detail', 'DONE', 80),
     ];
-    const unit = new Unit('u1', 'Intercessors', 'UNIT-u1', 'project-1', todos);
+    const unit = new Unit('u1', 'Intercessors', 'UNIT-u1', 'project-1', todos, '');
     mockUseProjectStore.mockReturnValue({
       projects: [{ id: 'p1', name: 'Project', code: 'P', units: [unit] }],
     });

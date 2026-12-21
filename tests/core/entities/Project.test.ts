@@ -13,7 +13,7 @@ describe("Project", () => {
   });
 
   it("should create a project with units", () => {
-    const unit = new Unit("unit-1", "Intercessor", "IA-01", "1");
+    const unit = new Unit("unit-1", "Intercessor", "IA-01", "1", [], '');
     const project = new Project("1", "Space Marines", "NMS", [unit]);
 
     expect(project.units).toHaveLength(1);
@@ -36,7 +36,7 @@ describe("Project", () => {
       new Todo("todo-5", "Basecoat", "TODO", 50),
       new Todo("todo-6", "Varnish", "TODO", 60),
     ];
-    const unit1 = new Unit("unit-1", "Intercessor", "IA-01", "1", unit1Todos);
+    const unit1 = new Unit("unit-1", "Intercessor", "IA-01", "1", unit1Todos, '');
     
     // Create a unit with 6 todos, but mark some as DONE
     const unit2Todos = [
@@ -47,7 +47,7 @@ describe("Project", () => {
       new Todo("todo-11", "Basecoat", "TODO", 50),
       new Todo("todo-12", "Varnish", "TODO", 60),
     ];
-    const unit2 = new Unit("unit-2", "Tacticus", "IA-02", "1", unit2Todos);
+    const unit2 = new Unit("unit-2", "Tacticus", "IA-02", "1", unit2Todos, '');
 
     const project = new Project("1", "Space Marines", "NMS", [unit1, unit2]);
 
@@ -65,7 +65,7 @@ describe("Project", () => {
       new Todo("todo-5", "Basecoat", "DONE", 50),
       new Todo("todo-6", "Varnish", "DONE", 60),
     ];
-    const unit = new Unit("unit-1", "Intercessor", "IA-01", "1", todos);
+    const unit = new Unit("unit-1", "Intercessor", "IA-01", "1", todos, '');
 
     const project = new Project("1", "Space Marines", "NMS", [unit]);
 
@@ -73,7 +73,7 @@ describe("Project", () => {
   });
 
   it("should return 100% completion rate if units exist but have no todos", () => {
-    const unit = new Unit("unit-1", "Intercessor", "IA-01", "1", []);
+    const unit = new Unit("unit-1", "Intercessor", "IA-01", "1", [], '');
     const project = new Project("1", "Space Marines", "NMS", [unit]);
 
     expect(project.getCompletionRate()).toBe(100);

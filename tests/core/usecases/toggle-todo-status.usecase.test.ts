@@ -14,7 +14,7 @@ describe('ToggleTodoStatusUseCase', () => {
   let useCase: ToggleTodoStatusUseCase;
 
   const createTestUnitWithTodos = (todos: Todo[] = []): Unit => {
-    return new Unit(UNIT_ID, 'Test Unit', 'TU-01', PROJECT_ID, todos);
+    return new Unit(UNIT_ID, 'Test Unit', 'TU-01', PROJECT_ID, todos, '');
   };
 
   beforeEach(() => {

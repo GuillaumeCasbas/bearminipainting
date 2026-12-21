@@ -88,7 +88,7 @@ describe('ImportDataUseCase (BEA-46)', () => {
       new Project('project-1', 'Space Marines', 'SM', [
         new Unit('unit-1', 'Intercessor', 'IA-01', 'project-1', [
           new Todo('todo-1', 'Assembly', 'TODO', 10),
-        ]),
+        ], ''),
       ]),
     ]);
   });
@@ -334,10 +334,10 @@ describe('ImportDataUseCase (BEA-46)', () => {
     expect(repository.replaceAll).toHaveBeenCalledTimes(1);
     expect(repository.replaceAll).toHaveBeenCalledWith([
       new Project('project-1', 'Space Marines', 'SM', [
-        new Unit('unit-1', 'Intercessor', 'IA-01', 'project-1', []),
+        new Unit('unit-1', 'Intercessor', 'IA-01', 'project-1', [], ''),
       ]),
       new Project('project-2', 'Necrons', 'NEC', [
-        new Unit('unit-2', 'Warrior', 'IA-01', 'project-2', []),
+        new Unit('unit-2', 'Warrior', 'IA-01', 'project-2', [], ''),
       ]),
     ]);
   });

@@ -29,7 +29,7 @@ jest.mock('@/di/container', () => ({
 import { subscribeProjectEvents, useProjectStore } from '@/ui/stores/projectStore';
 
 const makeUnit = (id: string, name: string, code: string): Unit =>
-  new Unit(id, name, code, 'project-1', []);
+  new Unit(id, name, code, 'project-1', [], '');
 
 describe('projectStore addUnit', () => {
   beforeEach(() => {

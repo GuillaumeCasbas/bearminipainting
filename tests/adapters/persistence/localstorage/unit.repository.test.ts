@@ -37,7 +37,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Test Unit',
       'UNIT-001',
       PROJECT_ID,
-      []
+      [], ''
     );
 
     // Manually add unit to project (simulating save)
@@ -77,7 +77,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Test Unit',
       'UNIT-001',
       PROJECT_ID,
-      []
+      [], ''
     );
 
     await unitRepository.create(unit);
@@ -97,7 +97,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Test Unit',
       'UNIT-001',
       'nonexistent-project-id',
-      []
+      [], ''
     );
 
     await expect(unitRepository.create(unit)).rejects.toThrow(ProjectNotFoundError);
@@ -113,7 +113,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Original Name',
       'ORIG-001',
       PROJECT_ID,
-      []
+      [], ''
     );
     await unitRepository.create(originalUnit);
 
@@ -123,7 +123,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Updated Name',
       'UPDATED-001',
       PROJECT_ID,
-      []
+      [], ''
     );
     await unitRepository.update(updatedUnit);
 
@@ -142,7 +142,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Original Name',
       'NODUP-001',
       PROJECT_ID,
-      []
+      [], ''
     );
     await unitRepository.create(originalUnit);
 
@@ -152,7 +152,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Updated Name',
       'NODUP-001',
       PROJECT_ID,
-      []
+      [], ''
     );
     await unitRepository.update(updatedUnit);
 
@@ -168,7 +168,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Non Existent',
       'NONEX-001',
       PROJECT_ID,
-      []
+      [], ''
     );
 
     await expect(unitRepository.update(nonExistentUnit)).rejects.toThrow(UnitNotFoundError);
@@ -180,7 +180,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Test Unit',
       'UNIT-001',
       'nonexistent-project-id',
-      []
+      [], ''
     );
 
     await expect(unitRepository.update(unit)).rejects.toThrow(ProjectNotFoundError);
@@ -280,7 +280,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Find By ID Test Unit',
       'FIND-001',
       PROJECT_ID,
-      []
+      [], ''
     );
 
     // Create the unit via repository
@@ -313,7 +313,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Unit in Project 1',
       'UNIT-P1',
       PROJECT_ID,
-      []
+      [], ''
     );
     await unitRepository.create(unit1);
 
@@ -323,7 +323,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Unit in Project 2',
       'UNIT-P2',
       'project-2',
-      []
+      [], ''
     );
     // Manually add to second project (simulating save)
     const updatedProject2 = new Project(
@@ -354,7 +354,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Unit To Delete',
       'DEL-001',
       PROJECT_ID,
-      [new Todo('todo-1', 'Assembly', 'TODO', 10)]
+      [new Todo('todo-1', 'Assembly', 'TODO', 10)], ''
     );
     await unitRepository.create(unit);
 
@@ -380,14 +380,14 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Unit To Keep',
       'KEEP-001',
       PROJECT_ID,
-      []
+      [], ''
     );
     const unit2 = new Unit(
       'unit-delete',
       'Unit To Delete',
       'DEL-002',
       PROJECT_ID,
-      []
+      [], ''
     );
     await unitRepository.create(unit1);
     await unitRepository.create(unit2);
@@ -414,7 +414,7 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Unit With Todos',
       'TODO-001',
       PROJECT_ID,
-      todos
+      todos, ''
     );
     await unitRepository.create(unit);
 
@@ -442,14 +442,14 @@ describe('LocalStorageUnitRepository Integration', () => {
       'Unit P1',
       'U-P1',
       PROJECT_ID,
-      []
+      [], ''
     );
     const unitInProject2 = new Unit(
       'unit-p2',
       'Unit P2',
       'U-P2',
       'project-2',
-      []
+      [], ''
     );
     await unitRepository.create(unitInProject1);
     await unitRepository.create(unitInProject2);

@@ -39,7 +39,7 @@ export class CreateUnitUseCase {
     );
 
     // Create and persist unit
-    const unit = new Unit(crypto.randomUUID(), name, normalizedCode, projectId, todos);
+    const unit = new Unit(crypto.randomUUID(), name, normalizedCode, projectId, todos, '');
 
     await this.unitRepository.create(unit);
 
